@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T09:46:11.769292+00:00",
+  "generated_at": "2026-12-01T17:17:07.913340+00:00",
   "disclaimer": "異常訊號與查核優先度只用於篩選值得人工核對的公開資料，不代表違法、圍標、圖利或弊案認定。",
   "sources": [
     {
@@ -24,7 +24,7 @@
       "key": "debarred",
       "name": "拒絕往來廠商公告",
       "ok": true,
-      "records": 1660,
+      "records": 1658,
       "url": "https://web.pcc.gov.tw/vms/rvlm/rvlmPublicSearch/queryRVFile/json",
       "dataset": "https://data.gov.tw/dataset/5988",
       "frequency": "每1日"
@@ -52,26 +52,13 @@
     "cases": 700,
     "restricted_awards": 21677,
     "restricted_tenders": 28658,
-    "debarred_records": 1660,
+    "debarred_records": 1658,
     "concentration_records": 36,
     "ratio_benchmark_records": 7,
     "combo_cases": 695
   },
   "benchmarks": {
     "engineering_lowest_bid_ratios": [
-      {
-        "month": "11504",
-        "count": 2597,
-        "floor_ratio": 0,
-        "budget_ratio": 0,
-        "raw": {
-          "月份": "11504",
-          "決標件數": "2597",
-          "底價合計": "26894212908",
-          "預算合計": "27961358070",
-          "決標金額合計": "25067440675"
-        }
-      },
       {
         "month": "11505",
         "count": 2686,
@@ -138,16 +125,29 @@
         }
       },
       {
+        "month": "11510",
+        "count": 2798,
+        "floor_ratio": 0,
+        "budget_ratio": 0,
+        "raw": {
+          "月份": "11510",
+          "決標件數": "2798",
+          "底價合計": "55057333531",
+          "預算合計": "55835676171",
+          "決標金額合計": "53705724916"
+        }
+      },
+      {
         "month": "合計",
-        "count": 16695,
+        "count": 16896,
         "floor_ratio": 0,
         "budget_ratio": 0,
         "raw": {
           "月份": "合計",
-          "決標件數": "16695",
-          "底價合計": "156369808315",
-          "預算合計": "161569242338",
-          "決標金額合計": "147100954457"
+          "決標件數": "16896",
+          "底價合計": "184532928938",
+          "預算合計": "189443560439",
+          "決標金額合計": "175739238698"
         }
       }
     ]
