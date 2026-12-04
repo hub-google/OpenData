@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-02T22:39:30.625829+00:00",
+  "generated_at": "2026-12-04T01:57:39.179942+00:00",
   "summary": {
     "cases": 700,
     "restricted_awards": 21677,
     "restricted_tenders": 28658,
-    "debarred_records": 1655,
-    "concentration_records": 36,
+    "debarred_records": 1654,
+    "concentration_records": 35,
     "ratio_benchmark_records": 7,
-    "combo_cases": 695
+    "combo_cases": 693
   },
   "sources": [
     {
@@ -32,7 +32,7 @@
       "key": "debarred",
       "name": "拒絕往來廠商公告",
       "ok": true,
-      "records": 1655,
+      "records": 1654,
       "url": "https://web.pcc.gov.tw/vms/rvlm/rvlmPublicSearch/queryRVFile/json",
       "dataset": "https://data.gov.tw/dataset/5988",
       "frequency": "每1日"
@@ -41,7 +41,7 @@
       "key": "concentration",
       "name": "近1年工程採購案廠商於同一機關得標20件以上之廠商及機關名",
       "ok": true,
-      "records": 36,
+      "records": 35,
       "url": "https://web.pcc.gov.tw/wr-report/wr/homeClient/downloadOpenAPI?reportId=EngOrgAndBidder2",
       "dataset": "https://data.gov.tw/dataset/6410",
       "frequency": "每1月"
