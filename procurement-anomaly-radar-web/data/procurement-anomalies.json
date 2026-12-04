@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T22:39:30.625829+00:00",
+  "generated_at": "2026-12-04T01:57:39.179942+00:00",
   "disclaimer": "異常訊號與查核優先度只用於篩選值得人工核對的公開資料，不代表違法、圍標、圖利或弊案認定。",
   "sources": [
     {
@@ -24,7 +24,7 @@
       "key": "debarred",
       "name": "拒絕往來廠商公告",
       "ok": true,
-      "records": 1655,
+      "records": 1654,
       "url": "https://web.pcc.gov.tw/vms/rvlm/rvlmPublicSearch/queryRVFile/json",
       "dataset": "https://data.gov.tw/dataset/5988",
       "frequency": "每1日"
@@ -33,7 +33,7 @@
       "key": "concentration",
       "name": "近1年工程採購案廠商於同一機關得標20件以上之廠商及機關名",
       "ok": true,
-      "records": 36,
+      "records": 35,
       "url": "https://web.pcc.gov.tw/wr-report/wr/homeClient/downloadOpenAPI?reportId=EngOrgAndBidder2",
       "dataset": "https://data.gov.tw/dataset/6410",
       "frequency": "每1月"
@@ -52,10 +52,10 @@
     "cases": 700,
     "restricted_awards": 21677,
     "restricted_tenders": 28658,
-    "debarred_records": 1655,
-    "concentration_records": 36,
+    "debarred_records": 1654,
+    "concentration_records": 35,
     "ratio_benchmark_records": 7,
-    "combo_cases": 695
+    "combo_cases": 693
   },
   "benchmarks": {
     "engineering_lowest_bid_ratios": [
@@ -96209,6 +96209,61 @@
       ]
     },
     {
+      "id": "concentration:3",
+      "kind": "concentration_pattern",
+      "title": "近1年工程採購集中｜鴻廣達營造股份有限公司",
+      "agency": "高雄市政府工務局道路養護工程處",
+      "case_no": "",
+      "category": "工程類",
+      "method": "",
+      "date": "",
+      "amount": 357238339,
+      "vendor": "鴻廣達營造股份有限公司",
+      "priority": 87,
+      "signals": [
+        "concentration"
+      ],
+      "reasons": [
+        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 37 件。"
+      ],
+      "metrics": [
+        {
+          "label": "近1年同機關得標件數",
+          "value": 37
+        },
+        {
+          "label": "廠商得標金額",
+          "value": 357238339
+        },
+        {
+          "label": "可交叉限制性決標紀錄",
+          "value": 0
+        },
+        {
+          "label": "拒絕往來歷史紀錄",
+          "value": 0
+        }
+      ],
+      "history": [],
+      "evidence": [
+        {
+          "label": "政府電子採購網決標查詢｜機關＋廠商",
+          "url": "https://web.pcc.gov.tw/prkms/tender/common/agent/readTenderAgent?isQuery=true&firstSearch=false&orgName=%E9%AB%98%E9%9B%84%E5%B8%82%E6%94%BF%E5%BA%9C%E5%B7%A5%E5%8B%99%E5%B1%80%E9%81%93%E8%B7%AF%E9%A4%8A%E8%AD%B7%E5%B7%A5%E7%A8%8B%E8%99%95&gottenVendorName=%E9%B4%BB%E5%BB%A3%E9%81%94%E7%87%9F%E9%80%A0%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8&tenderStatus=TENDER_STATUS_1&tenderWay=TENDER_WAY_ALL_DECLARATION&tenderRange=TENDER_RANGE_ALL",
+          "kind": "pcc_search"
+        },
+        {
+          "label": "官方原始 Open Data",
+          "url": "https://web.pcc.gov.tw/wr-report/wr/homeClient/downloadOpenAPI?reportId=EngOrgAndBidder2",
+          "kind": "raw"
+        },
+        {
+          "label": "政府資料開放平臺說明",
+          "url": "https://data.gov.tw/dataset/6410",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
       "id": "concentration:2",
       "kind": "concentration_pattern",
       "title": "近1年工程採購集中｜協全營造有限公司",
@@ -96217,23 +96272,23 @@
       "category": "工程類",
       "method": "",
       "date": "",
-      "amount": 55031000,
+      "amount": 59289000,
       "vendor": "協全營造有限公司",
       "priority": 87,
       "signals": [
         "concentration"
       ],
       "reasons": [
-        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 41 件。"
+        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 46 件。"
       ],
       "metrics": [
         {
           "label": "近1年同機關得標件數",
-          "value": 41
+          "value": 46
         },
         {
           "label": "廠商得標金額",
-          "value": 55031000
+          "value": 59289000
         },
         {
           "label": "可交叉限制性決標紀錄",
@@ -96272,23 +96327,23 @@
       "category": "工程類",
       "method": "",
       "date": "",
-      "amount": 44306700,
+      "amount": 42043500,
       "vendor": "禾晟營造有限公司",
       "priority": 87,
       "signals": [
         "concentration"
       ],
       "reasons": [
-        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 52 件。"
+        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 53 件。"
       ],
       "metrics": [
         {
           "label": "近1年同機關得標件數",
-          "value": 52
+          "value": 53
         },
         {
           "label": "廠商得標金額",
-          "value": 44306700
+          "value": 42043500
         },
         {
           "label": "可交叉限制性決標紀錄",
@@ -96327,23 +96382,23 @@
       "category": "工程類",
       "method": "",
       "date": "",
-      "amount": 34059900,
+      "amount": 35371900,
       "vendor": "桂洲土木包工業",
       "priority": 87,
       "signals": [
         "concentration"
       ],
       "reasons": [
-        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 46 件。"
+        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 48 件。"
       ],
       "metrics": [
         {
           "label": "近1年同機關得標件數",
-          "value": 46
+          "value": 48
         },
         {
           "label": "廠商得標金額",
-          "value": 34059900
+          "value": 35371900
         },
         {
           "label": "可交叉限制性決標紀錄",
@@ -96374,16 +96429,16 @@
       ]
     },
     {
-      "id": "concentration:3",
+      "id": "concentration:4",
       "kind": "concentration_pattern",
-      "title": "近1年工程採購集中｜維繹土木包工業",
-      "agency": "南投縣仁愛鄉公所",
+      "title": "近1年工程採購集中｜源晟土木包工業",
+      "agency": "南投縣中寮鄉公所",
       "case_no": "",
       "category": "工程類",
       "method": "",
       "date": "",
-      "amount": 22918378,
-      "vendor": "維繹土木包工業",
+      "amount": 12321950,
+      "vendor": "源晟土木包工業",
       "priority": 87,
       "signals": [
         "concentration"
@@ -96398,7 +96453,7 @@
         },
         {
           "label": "廠商得標金額",
-          "value": 22918378
+          "value": 12321950
         },
         {
           "label": "可交叉限制性決標紀錄",
@@ -96413,7 +96468,7 @@
       "evidence": [
         {
           "label": "政府電子採購網決標查詢｜機關＋廠商",
-          "url": "https://web.pcc.gov.tw/prkms/tender/common/agent/readTenderAgent?isQuery=true&firstSearch=false&orgName=%E5%8D%97%E6%8A%95%E7%B8%A3%E4%BB%81%E6%84%9B%E9%84%89%E5%85%AC%E6%89%80&gottenVendorName=%E7%B6%AD%E7%B9%B9%E5%9C%9F%E6%9C%A8%E5%8C%85%E5%B7%A5%E6%A5%AD&tenderStatus=TENDER_STATUS_1&tenderWay=TENDER_WAY_ALL_DECLARATION&tenderRange=TENDER_RANGE_ALL",
+          "url": "https://web.pcc.gov.tw/prkms/tender/common/agent/readTenderAgent?isQuery=true&firstSearch=false&orgName=%E5%8D%97%E6%8A%95%E7%B8%A3%E4%B8%AD%E5%AF%AE%E9%84%89%E5%85%AC%E6%89%80&gottenVendorName=%E6%BA%90%E6%99%9F%E5%9C%9F%E6%9C%A8%E5%8C%85%E5%B7%A5%E6%A5%AD&tenderStatus=TENDER_STATUS_1&tenderWay=TENDER_WAY_ALL_DECLARATION&tenderRange=TENDER_RANGE_ALL",
           "kind": "pcc_search"
         },
         {
@@ -101567,6 +101622,61 @@
         {
           "label": "政府資料開放平臺說明",
           "url": "https://data.gov.tw/dataset/165150",
+          "kind": "dataset"
+        }
+      ]
+    },
+    {
+      "id": "concentration:5",
+      "kind": "concentration_pattern",
+      "title": "近1年工程採購集中｜維繹土木包工業",
+      "agency": "南投縣仁愛鄉公所",
+      "case_no": "",
+      "category": "工程類",
+      "method": "",
+      "date": "",
+      "amount": 21390378,
+      "vendor": "維繹土木包工業",
+      "priority": 86,
+      "signals": [
+        "concentration"
+      ],
+      "reasons": [
+        "工程會官方資料列示：近1年該廠商於同一機關工程採購得標 34 件。"
+      ],
+      "metrics": [
+        {
+          "label": "近1年同機關得標件數",
+          "value": 34
+        },
+        {
+          "label": "廠商得標金額",
+          "value": 21390378
+        },
+        {
+          "label": "可交叉限制性決標紀錄",
+          "value": 0
+        },
+        {
+          "label": "拒絕往來歷史紀錄",
+          "value": 0
+        }
+      ],
+      "history": [],
+      "evidence": [
+        {
+          "label": "政府電子採購網決標查詢｜機關＋廠商",
+          "url": "https://web.pcc.gov.tw/prkms/tender/common/agent/readTenderAgent?isQuery=true&firstSearch=false&orgName=%E5%8D%97%E6%8A%95%E7%B8%A3%E4%BB%81%E6%84%9B%E9%84%89%E5%85%AC%E6%89%80&gottenVendorName=%E7%B6%AD%E7%B9%B9%E5%9C%9F%E6%9C%A8%E5%8C%85%E5%B7%A5%E6%A5%AD&tenderStatus=TENDER_STATUS_1&tenderWay=TENDER_WAY_ALL_DECLARATION&tenderRange=TENDER_RANGE_ALL",
+          "kind": "pcc_search"
+        },
+        {
+          "label": "官方原始 Open Data",
+          "url": "https://web.pcc.gov.tw/wr-report/wr/homeClient/downloadOpenAPI?reportId=EngOrgAndBidder2",
+          "kind": "raw"
+        },
+        {
+          "label": "政府資料開放平臺說明",
+          "url": "https://data.gov.tw/dataset/6410",
           "kind": "dataset"
         }
       ]
@@ -107827,7 +107937,7 @@
       ]
     },
     {
-      "id": "concentration:4",
+      "id": "concentration:6",
       "kind": "concentration_pattern",
       "title": "近1年工程採購集中｜昇宏泰工程有限公司",
       "agency": "南投縣中寮鄉公所",
@@ -126493,284 +126603,6 @@
         {
           "label": "政府電子採購網查詢｜案號 11308211",
           "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=11308211&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-          "kind": "pcc_search"
-        },
-        {
-          "label": "官方原始 Open Data",
-          "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-          "kind": "raw"
-        },
-        {
-          "label": "政府資料開放平臺說明",
-          "url": "https://data.gov.tw/dataset/165150",
-          "kind": "dataset"
-        }
-      ]
-    },
-    {
-      "id": "award:11480015460:經濟部智慧財產局",
-      "kind": "actual_award",
-      "title": "114年至115年公報發行系統功能增修暨管理維護案",
-      "agency": "經濟部智慧財產局",
-      "case_no": "11480015460",
-      "category": "軟體執行服務",
-      "method": "最有利標",
-      "date": "2025-10-01",
-      "amount": 5500000,
-      "vendor": "易界面科技有限公司",
-      "priority": 86,
-      "signals": [
-        "concentration",
-        "ratio",
-        "restricted"
-      ],
-      "reasons": [
-        "本案出現在工程會「前1年度公告金額以上採購限制性決標公告」官方資料集。",
-        "同案招標資料可匹配預算 5,500,000 元，決標金額／預算 = 100.00%；列為標比偏高訊號，僅供查核排序。",
-        "僅就本年度限制性決標資料，同一機關與廠商已有 3 筆紀錄；列為重複得標訊號。"
-      ],
-      "metrics": [
-        {
-          "label": "決標金額",
-          "value": 5500000
-        },
-        {
-          "label": "同機關同廠商限制性決標紀錄",
-          "value": 3
-        },
-        {
-          "label": "官方集中度名單",
-          "value": false
-        },
-        {
-          "label": "拒絕往來歷史紀錄",
-          "value": 0
-        },
-        {
-          "label": "決標／預算比",
-          "value": 100.0
-        }
-      ],
-      "history": [
-        {
-          "date": "2025-12-22",
-          "title": "115年至116年電子文件管理系統及新收件系統功能增修暨管理維護案",
-          "case_no": "11480020510",
-          "amount": 17906000,
-          "vendor": "易界面科技有限公司",
-          "agency": "經濟部智慧財產局",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 11480020510",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=11480020510&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        },
-        {
-          "date": "2025-10-01",
-          "title": "114年至115年公報發行系統功能增修暨管理維護案",
-          "case_no": "11480015460",
-          "amount": 5500000,
-          "vendor": "易界面科技有限公司",
-          "agency": "經濟部智慧財產局",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 11480015460",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=11480015460&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        },
-        {
-          "date": "2025-01-21",
-          "title": "114年公報發行系統管理維護案",
-          "case_no": "11380025370",
-          "amount": 2201000,
-          "vendor": "易界面科技有限公司",
-          "agency": "經濟部智慧財產局",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 11380025370",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=11380025370&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "label": "政府電子採購網查詢｜案號 11480015460",
-          "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=11480015460&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-          "kind": "pcc_search"
-        },
-        {
-          "label": "官方原始 Open Data",
-          "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-          "kind": "raw"
-        },
-        {
-          "label": "政府資料開放平臺說明",
-          "url": "https://data.gov.tw/dataset/165150",
-          "kind": "dataset"
-        }
-      ]
-    },
-    {
-      "id": "award:114A-060:內政部國土管理署",
-      "kind": "actual_award",
-      "title": "115年度「人本交通無障礙考評計畫」",
-      "agency": "內政部國土管理署",
-      "case_no": "114A-060",
-      "category": "政府行政服務",
-      "method": "最有利標",
-      "date": "2025-11-21",
-      "amount": 5400000,
-      "vendor": "社團法人中華鋪面工程學會",
-      "priority": 86,
-      "signals": [
-        "concentration",
-        "ratio",
-        "restricted"
-      ],
-      "reasons": [
-        "本案出現在工程會「前1年度公告金額以上採購限制性決標公告」官方資料集。",
-        "同案招標資料可匹配預算 5,400,000 元，決標金額／預算 = 100.00%；列為標比偏高訊號，僅供查核排序。",
-        "僅就本年度限制性決標資料，同一機關與廠商已有 3 筆紀錄；列為重複得標訊號。"
-      ],
-      "metrics": [
-        {
-          "label": "決標金額",
-          "value": 5400000
-        },
-        {
-          "label": "同機關同廠商限制性決標紀錄",
-          "value": 3
-        },
-        {
-          "label": "官方集中度名單",
-          "value": false
-        },
-        {
-          "label": "拒絕往來歷史紀錄",
-          "value": 0
-        },
-        {
-          "label": "決標／預算比",
-          "value": 100.0
-        }
-      ],
-      "history": [
-        {
-          "date": "2025-11-21",
-          "title": "115年度「人本交通無障礙考評計畫」",
-          "case_no": "114A-060",
-          "amount": 5400000,
-          "vendor": "社團法人中華鋪面工程學會",
-          "agency": "內政部國土管理署",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 114A-060",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=114A-060&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        },
-        {
-          "date": "2025-09-09",
-          "title": "2026馬路好行評選暨論壇活動委託專業服務案",
-          "case_no": "114A-042",
-          "amount": 5800000,
-          "vendor": "社團法人中華鋪面工程學會",
-          "agency": "內政部國土管理署",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 114A-042",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=114A-042&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        },
-        {
-          "date": "2025-02-06",
-          "title": "114年度「都市道路及公園綠地養護管理暨無障礙考評計畫」",
-          "case_no": "113A-120",
-          "amount": 4500000,
-          "vendor": "社團法人中華鋪面工程學會",
-          "agency": "內政部國土管理署",
-          "evidence": [
-            {
-              "label": "政府電子採購網查詢｜案號 113A-120",
-              "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=113A-120&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
-              "kind": "pcc_search"
-            },
-            {
-              "label": "官方原始 Open Data",
-              "url": "https://web.pcc.gov.tw/tps/openDataApi/lyOpenData?runType=3",
-              "kind": "raw"
-            },
-            {
-              "label": "政府資料開放平臺說明",
-              "url": "https://data.gov.tw/dataset/165150",
-              "kind": "dataset"
-            }
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "label": "政府電子採購網查詢｜案號 114A-060",
-          "url": "https://web.pcc.gov.tw/prkms/tender/common/bulletion/readBulletion?pageSize=10&querySentence=114A-060&sortCol=TENDER_NOTICE_DATE&tenderStatusType=%E6%B1%BA%E6%A8%99&timeRange=114",
           "kind": "pcc_search"
         },
         {
