@@ -1,7 +1,7 @@
 // @ts-nocheck -- Runtime Deno parser check; strict typing to be completed separately.
 // Public readiness flags only; never disclose secret values or user information.
 Deno.serve(req=>{
- const c={"Access-Control-Allow-Origin":"https://hub-google.github.io","Cache-Control":"no-store"};
+ const c={"Access-Control-Allow-Origin":"https://lab-google.github.io","Cache-Control":"no-store"};
  if(req.method!=="GET")return Response.json({error:"GET only"},{status:405,headers:c});
  return Response.json({
   ai_ready:Boolean(Deno.env.get("OPENAI_API_KEY")),

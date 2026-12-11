@@ -13,7 +13,7 @@ Deno.serve(async req=>{
   return new Response('<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>政府標案 Email 退訂</title>'+
     '<main style="max-width:560px;margin:12vh auto;padding:24px;font-family:system-ui;line-height:1.7">'+
     '<h1>政府標案 Email 通知</h1><p>'+html(message)+'</p>'+form+
-    '<p><a href="https://hub-google.github.io/OpenData/tender-intelligence-web/">回標案情報中心</a></p></main></html>',{
+    '<p><a href="https://lab-google.github.io/OpenData/tender-intelligence-web/">回標案情報中心</a></p></main></html>',{
     status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}
    });
  };

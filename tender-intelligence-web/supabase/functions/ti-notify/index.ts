@@ -7,7 +7,7 @@ const ROLE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const RESEND=Deno.env.get("RESEND_API_KEY")||"";
 const EMAIL_FROM=Deno.env.get("TI_EMAIL_FROM")||"";
 const LINE_ACCESS=Deno.env.get("TI_LINE_CHANNEL_ACCESS_TOKEN")||"";
-const TENDER="https://hub-google.github.io/OpenData/tender-intelligence-web/";
+const TENDER="https://lab-google.github.io/OpenData/tender-intelligence-web/";
 const h={apikey:ROLE,Authorization:"Bearer "+ROLE,"Content-Type":"application/json"};
 const scrub=v=>String(v??"").replace(/[\r\n]+/g," ").slice(0,550);
 const html=s=>scrub(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
