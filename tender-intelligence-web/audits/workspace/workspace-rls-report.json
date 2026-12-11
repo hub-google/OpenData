@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-11T02:20:01.771Z",
+  "target": "https://lab-google.github.io/OpenData/tender-intelligence-web/",
+  "browser": "Playwright: 3 isolated anonymous signed-in accounts + real RLS",
+  "results": [
+    {
+      "name": "Owner creates workspace and a shared task",
+      "status": "FAIL",
+      "error": "建立後工作區列表未顯示：{\"status\":\"團隊資料無法讀取：Could not find the table 'public.ti_workspaces' in the schema cache\",\"select\":\"\",\"toast\":\"建立工作區失敗：Could not find the table 'public.ti_workspaces' in the schema cache\",\"user\":\"訪客模式｜免註冊\",\"rows\":null,\"error\":\"Could not find the table 'public.ti_workspaces' in the schema cache\"}",
+      "screenshot": "fail-01.png"
+    },
+    {
+      "name": "Owner generates single-use invitation; member joins",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 35000ms exceeded.",
+      "screenshot": "fail-02.png"
+    },
+    {
+      "name": "Uninvited third account cannot read, write, or replay invitation",
+      "status": "FAIL",
+      "error": "RLS or one-time invite failed: {\"read\":{\"error\":\"Could not find the table 'public.ti_workspace_tasks' in the schema cache\"},\"write\":{\"error\":\"Could not find the table 'public.ti_workspace_tasks' in the schema cache\",\"code\":\"PGRST205\"},\"replay\":{\"data\":null,\"error\":\"Could not find the function public.ti_accept_workspace_invite without parameters in the schema cache\"},\"role\":{\"data\":null,\"error\":\"Could not find the function public.ti_set_workspace_",
+      "screenshot": "fail-03.png"
+    },
+    {
+      "name": "Owner changes editor to viewer; viewer remains read-only even via Data API",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 14000ms exceeded. Call log: - waiting for locator('#workspaceOutput .ti-team-role-row select').first() to be visible ",
+      "screenshot": "fail-04.png"
+    },
+    {
+      "name": "Owner restores editor; editor can add a shared task",
+      "status": "FAIL",
+      "error": "page.evaluate: TypeError: Failed to construct 'URL': Invalid URL at eval (eval at evaluate (:290:30), <anonymous>:2:34) at UtilityScript.evaluate (<anonymous>:292:16) at UtilityScript.<anonymous> (<anonymous>:1:44)",
+      "screenshot": "fail-05.png"
+    },
+    {
+      "name": "Owner removes member; access is revoked immediately",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded. Call log: - waiting for locator('#workspaceOutput .ti-team-role-row button').first() ",
+      "screenshot": "fail-06.png"
+    }
+  ],
+  "page_errors": []
+}

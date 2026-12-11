@@ -1,0 +1,154 @@
+{
+  "generated_at": "2026-12-11T02:17:20.280Z",
+  "target": "https://lab-google.github.io/OpenData/tender-intelligence-web/",
+  "browser": "Playwright Chromium, anonymous demo account",
+  "prefix": "【稽核測試-20261105-5225028】",
+  "results": [
+    {
+      "name": "使用網站的一鍵測試帳號登入",
+      "status": "PASS",
+      "data": {
+        "account_button": "訪客模式｜免註冊",
+        "screen": "11-login.png"
+      }
+    },
+    {
+      "name": "建立私人公司資料並儲存",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+      "screen": "FAIL-02.png"
+    },
+    {
+      "name": "新增公司實績並查回清單",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+      "screen": "FAIL-03.png"
+    },
+    {
+      "name": "從真實標案詳情加入私人追蹤",
+      "status": "PASS",
+      "data": {
+        "button": "移除追蹤 機關統計 複製此案專屬連結 資料 API ↗ 政府原始公告 ↗",
+        "screen": "14-save-case.png"
+      }
+    },
+    {
+      "name": "官方資料缺漏補抓請求",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 12000ms exceeded.",
+      "screen": "FAIL-05.png"
+    },
+    {
+      "name": "案件詳情：儲存投標評估",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "screen": "FAIL-06.png"
+    },
+    {
+      "name": "案件詳情：新增待辦事項",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 16000ms exceeded.",
+      "screen": "FAIL-07.png"
+    },
+    {
+      "name": "案件詳情：直接上傳私人文件",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 24000ms exceeded.",
+      "screen": "FAIL-08.png"
+    },
+    {
+      "name": "下載單案私有文件並確認原始位元內容",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 18000ms exceeded. Call log: - waiting for locator('#detailContent .ti-prep-panel:not([hidden])').getByRole('button', { name: '下載文件' }).first() to be visible",
+      "screen": "FAIL-09.png"
+    },
+    {
+      "name": "標書條款：公司實績候選比對並保存",
+      "status": "FAIL",
+      "error": "未找到原文資格與公司資訊系統實績的候選比對：比對未完成：Could not find the table 'public.ti_company_assets' in the schema cache",
+      "screen": "FAIL-10.png"
+    },
+    {
+      "name": "監控：新增測試用競品條件",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "screen": "FAIL-11.png"
+    },
+    {
+      "name": "報表：建立每日測試排程",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 14000ms exceeded.",
+      "screen": "FAIL-12.png"
+    },
+    {
+      "name": "私人資料跨帳號隔離測試",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 25000ms exceeded.",
+      "screen": "FAIL-13.png"
+    },
+    {
+      "name": "返回頁面：確認私人公司資料跨頁保存",
+      "status": "FAIL",
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.",
+      "screen": "FAIL-14.png"
+    },
+    {
+      "name": "投標績效統計只計入自行記錄的已結案結果",
+      "status": "PASS",
+      "data": {
+        "initial": [
+          "1",
+          "0",
+          "0",
+          "—"
+        ],
+        "won": [
+          "1",
+          "1",
+          "1",
+          "100.0%"
+        ],
+        "lost": [
+          "1",
+          "1",
+          "0",
+          "0.0%"
+        ],
+        "reset": [
+          "1",
+          "0",
+          "0",
+          "—"
+        ],
+        "screen": "22-private-bid-outcomes.png"
+      }
+    },
+    {
+      "name": "刪除單案私人文件並確認已從資料庫移除",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 18000ms exceeded. Call log: - waiting for locator('#detailContent .ti-prep-panel:not([hidden])').getByRole('button', { name: '刪除文件' }).first() to be visible",
+      "screen": "FAIL-16.png"
+    },
+    {
+      "name": "清理本次測試帳號下的私人測試資料",
+      "status": "PASS",
+      "data": {
+        "cleanup": {
+          "ti_detail_requests": "Could not find the table 'public.ti_detail_requests' in the schema cache",
+          "ti_qualification_checks": "Could not find the table 'public.ti_qualification_checks' in the schema cache",
+          "ti_report_jobs": "Could not find the table 'public.ti_report_jobs' in the schema cache",
+          "ti_report_schedules": "Could not find the table 'public.ti_report_schedules' in the schema cache",
+          "ti_competitor_watches": "Could not find the table 'public.ti_competitor_watches' in the schema cache",
+          "ti_company_assets": "Could not find the table 'public.ti_company_assets' in the schema cache",
+          "ti_company_profiles": "Could not find the table 'public.ti_company_profiles' in the schema cache",
+          "ti_bid_decisions": "Could not find the table 'public.ti_bid_decisions' in the schema cache",
+          "ti_tasks": "Could not find the table 'public.ti_tasks' in the schema cache",
+          "ti_contract_obligations": "Could not find the table 'public.ti_contract_obligations' in the schema cache",
+          "ti_saved_cases": "Could not find the table 'public.ti_saved_cases' in the schema cache",
+          "ti_watch_rules": "Could not find the table 'public.ti_watch_rules' in the schema cache"
+        }
+      }
+    }
+  ],
+  "page_errors": []
+}
