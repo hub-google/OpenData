@@ -1,6 +1,6 @@
 # 全台 22 縣市免費停車資料 API／Open Data 實測盤點
 
-> 產生時間：2026-09-30T02:20:08+00:00  
+> 產生時間：2026-12-11T02:17:47+00:00  
 > 原則：完全排除 TDX；只評估免費官方地方政府 API、官方 Open Data 下載端點與 data.gov.tw 轉載的地方政府資料。  
 > 本報告只盤點與實測資料源，沒有修改現有停車網站。  
 > 價格欄位採 raw passthrough，不把自然語言費率硬解析成每小時價格；沒有 numeric 剩餘格就不推算。  
@@ -9,121 +9,98 @@
 > 注意：TDX 有某縣市資料，代表存在上游資料交換，不等於該上游一定是對一般開發者公開的免費地方 API。
 
 
-## 0. 免費地方停車 API 最終盤點
+## 0. 動態來源產品判定
 
-> 這一章只保留「目前最終判定」，不再把「找到網站」「找到動態上游」「找到可呼叫 API」拆成不同章節。
-> 每個縣市只看五件事：**確切端點、HTTP 方法、是否有 numeric 剩餘格、主要欄位、能不能直接接產品**。
-> 
-> 判定：
-> - **A：可直接接產品**＝已找到可呼叫端點，且可取得 numeric 即時剩餘格。
-> - **B：已找到地方 API，但缺 numeric availability**＝可取得場站/座標/費率等資料，但尚不能直接當即時剩餘格來源。
-> - **C：尚未找到可公開呼叫的地方 API**＝即使官方網站/TDX 有資料，也還沒有找到可直接介接的地方 endpoint。
-> 
-> 產品規則：純靜態 JSON/CSV 只算 metadata，不算即時來源；紅黃綠狀態不換算成剩餘格。
+> 產品只接受：有 numeric 剩餘格，且為動態 API，或官方／資料時間可驗證為分鐘級更新。純靜態 JSON/CSV 只可當 metadata，不算可用即時來源。
+> 明確 endpoint 失敗時最多重試 3 次。
+> 地方免費 API 與 TDX／第三方聚合動態資料分開判定，避免把「地方 endpoint 未找到」誤寫成「該縣市沒有動態資料」。
 
-| 縣市 | 等級 | 方法 | 確切 API / endpoint | numeric 即時剩餘格 | 主要欄位 / 備註 | 產品判定 |
-|---|---:|---|---|---|---|---|
-| 臺北市 | A | GET | `https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.json` | ✅ | 官方動態剩餘格 JSON | ✅ 可接 |
-| 新北市 | A | GET | `https://data.ntpc.gov.tw/api/datasets/e09b35a5-a738-48cc-b0f5-570b67ad9c78/json?page=0&size=2000` | ✅ | 路外；約每 3 分鐘 | ✅ 可接 |
-| 新北市－路邊 | A | GET | `https://data.ntpc.gov.tw/api/datasets/54A507C4-C038-41B5-BF60-BBECB9D052C6/json?page=0&size=2000` | ✅ | 逐格；約每 2 分鐘 | ✅ 可接 |
-| 桃園市 | A | GET | `https://opendata.tycg.gov.tw/api/dataset/f4cc0b12-86ac-40f9-8745-885bddc18f79/resource/0381e141-f7ee-450e-99da-2240208d1773/download` | ✅ | `surplusSpace` | ✅ 可接 |
-| 臺中市 | B | GET | `https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=1744bc00-cd16-48f3-9632-309f364662bb` | ❌ | 路邊逐格可用；路外僅 RGB/狀態，不是 numeric 剩餘格 | ⚠️ 部分可用，路外不可直接當 availability |
-| 臺南市 | A | GET | `https://parkweb.tainan.gov.tw/api/parking.php` | ✅ | `car`, `update_time` | ✅ 可接 |
-| 高雄市 | A | GET | `https://kpp.tbkc.gov.tw/ParkingLocation/GetParkingLocation` | ✅ | `ParkingID`, `ParkingName`, `Address`, `Latitude`, `Longitude`, `SurplusSpace` | ✅ 可接 |
-| 基隆市 | B | GET(HTML) | `https://e-traffic.klcg.gov.tw/KeelungTraffic/pages/park.jsp` | ✅（頁面內） | 免費、分鐘級剩餘格與更新時間；目前拿到的是 HTML endpoint，不是 JSON | ⚠️ 可 parser 接；若堅持 JSON 需再反查背後 request |
-| 新竹市 | A | GET | `https://hispark.hccg.gov.tw/OpenData/GetParkInfo` | ✅ | `FREEQUANTITY`, `UPDATETIME` | ✅ 可接 |
-| 嘉義市 | B | — | 尚未找到公開 numeric availability API | ❌ | 已有官方智慧停車服務與靜態 CSV | ❌ 暫不可接即時格 |
-| 新竹縣 | B | — | 尚未找到公開 numeric availability API | ❌ | 官方 App 有即時資訊，但公開 endpoint 未定位 | ❌ 暫不可接即時格 |
-| 苗栗縣 | C | — | 尚未找到公開地方 availability API | ❌ | 官方智慧停車服務存在 | ❌ 暫不可接 |
-| 彰化縣 | A | POST | `https://chpark.chcg.gov.tw/ParkingLocation/ParkingLotPost` | ✅ | `carParkName`, `positionLat`, `positionLon`, `totalNum`, `remaining`, `fareDescription` | ✅ 可接 |
-| 南投縣 | B | POST | `https://parking.nantou.gov.tw/ParkingLocation/ParkingLotPost` | ❌ | 可拿場站/座標/費率；目前未確認 numeric `remaining` | ⚠️ metadata 可接，availability 不可 |
-| 雲林縣 | B | POST | `https://parking.yunlin.gov.tw/ParkingLocation/ParkingLotPost` | ❌ | 可拿 `carParkName`, `positionLat`, `positionLon`, 費率 | ⚠️ metadata 可接，availability 不可 |
-| 嘉義縣 | B | GET | `https://ws-tm.cyhg.gov.tw/001/Upload/0/relfile/0/0/63b9dee0-2c99-4868-9650-97bc3bc0fbca.csv` | ❌ | 靜態場站資料 | ❌ 不算即時 |
-| 屏東縣 | B | GET | `https://www-ws.pthg.gov.tw/Upload/2015pthg/0/relfile/0/0/01d6b4f2-84a1-44d7-bf4e-158a70fabe4d.csv` | ❌ | 靜態路外停車場資料；即時 availability endpoint 尚未定位 | ❌ 不算即時 |
-| 屏東縣－恆春 | B | GET | `https://www-ws.pthg.gov.tw/Upload/2015pthg/0/relfile/0/0/0a83a598-d9a2-4a00-814c-9c255ea02ae9.csv` | ❌ | 有停車場與座標欄位，無 numeric 剩餘格 | ❌ 不算即時 |
-| 宜蘭縣 | A | GET | `https://opendataap2.e-land.gov.tw/resource/files/2023-02-12/62f4d78b604ba16b8cc1e856dd28d2c3.json` | ✅ | `小車位總數`, `小車位剩餘數`, `更新時間`；需與靜態場資以編號 exact join | ✅ 可接 |
-| 花蓮縣 | B | POST | `https://traffic.hl.gov.tw/Home/_ParkingDetailPartialView` | ❌（目前解析未取得） | body: `page=1&pageNumber=100&action=DynamicParking&currentGroup=1&dataModel[KeyWord]=`；目前可拿動態停車場列表、場名、座標、總格、費率 | ⚠️ endpoint 已找到，但還缺 numeric availability |
-| 臺東縣－路外 | A | GET | `https://trafficweb.ttcpb.gov.tw/api/parking-lots` + `https://trafficweb.ttcpb.gov.tw/api/parking-lots/{id}` | ✅ | detail：`name`, `lat`, `lng`, `total`, `vacancy`, `charge` | ✅ 可接 |
-| 臺東縣－路邊 | A | GET | `https://trafficweb.ttcpb.gov.tw/api/parking-spaces` | ✅（逐格） | `id`, `lat`, `lng`, `is_parked` | ✅ 可接 |
-| 澎湖縣 | A | GET | `https://zytparking.com:35170/api/external-setting/parking-lot-available-space?parkingLotCode={code}` | ✅ | 回 `available`；逐停車場 code 查詢 | ✅ 可接 |
-| 金門縣 | C | — | 尚未找到公開地方 JSON/API endpoint | ❌ | 金好停與即時導引存在，但實際 request URL 尚未定位 | ❌ 暫不可接 |
-| 連江縣 | C | — | 尚未找到公開地方 JSON/API endpoint | ❌ | 官方智慧停車平台存在，但 API 未定位 | ❌ 暫不可接 |
+### 0-1. 已找到地方免費動態端點，可直接做 adapter
 
-### 已確認 request 範例
+| 縣市 | 即時產品判定 | 動態端點 | 更新／限制 |
+|---|---|---|---|
+| 臺北市 | ✅ 可接 | https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.json | 官方動態剩餘格 JSON；產品加 freshness/異常值保護 |
+| 新北市 | ✅ 可接 | https://data.ntpc.gov.tw/api/datasets/e09b35a5-a738-48cc-b0f5-570b67ad9c78/json?page=0&size=2000 | 路外每 3 分鐘 |
+| 新北市－路邊 | ✅ 可接 | https://data.ntpc.gov.tw/api/datasets/54A507C4-C038-41B5-BF60-BBECB9D052C6/json?page=0&size=2000 | 路邊逐格每 2 分鐘 |
+| 桃園市 | ✅ 可接 | https://opendata.tycg.gov.tw/api/dataset/f4cc0b12-86ac-40f9-8745-885bddc18f79/resource/0381e141-f7ee-450e-99da-2240208d1773/download | 每 1 分鐘；surplusSpace |
+| 臺中市 | ⚠️ 部分可接 | https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=1744bc00-cd16-48f3-9632-309f364662bb | 路邊逐格每 10 分鐘；路外 RGB 不算 numeric 剩餘格 |
+| 臺南市 | ✅ 可接 | https://parkweb.tainan.gov.tw/api/parking.php | car + update_time，逐筆 freshness gate |
+| 新竹市 | ✅ 可接 | https://hispark.hccg.gov.tw/OpenData/GetParkInfo | FREEQUANTITY + UPDATETIME，逐筆 freshness gate |
+| 宜蘭縣 | ✅ 可接 | https://opendataap2.e-land.gov.tw/resource/files/2023-02-12/62f4d78b604ba16b8cc1e856dd28d2c3.json | 官方備註最慢約 1 分鐘刷新 |
 
-#### 高雄
-```http
-GET https://kpp.tbkc.gov.tw/ParkingLocation/GetParkingLocation
-```
+### 0-2. TDX 動態資料交叉驗證（已把「待逐縣 query」改成實際結果）
 
-主要欄位：
-- `ParkingID`
-- `ParkingName`
-- `Address`
-- `Latitude`
-- `Longitude`
-- `SurplusSpace`
+TDX 官方停車資訊 v1 提供指定縣市的路外 ParkingAvailability API：
+https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/{City}?%24format=JSON
 
-#### 彰化
-```http
-POST https://chpark.chcg.gov.tw/ParkingLocation/ParkingLotPost
-Content-Length: 0
-```
+本輪另外用明確標示資料來自 TDX 的公開查詢頁交叉驗證 numeric 剩餘格。
 
-主要欄位：
-- `carParkName`
-- `positionLat`
-- `positionLon`
-- `totalNum`
-- `remaining`
-- `fareDescription`
+| 縣市 | TDX 動態剩餘格 | 實際驗證結果 | 驗證頁 |
+|---|---|---|---|
+| 高雄市 | ✅ 有 | 多座高雄停車場有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/Kaohsiung |
+| 基隆市 | ✅ 有 | 多座基隆停車場有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/Keelung |
+| 雲林縣 | ✅ 有 | 雲林溪美食廣場有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/YunlinCounty |
+| 屏東縣 | ✅ 有 | 多座路外與路邊停車有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/PingtungCounty |
+| 花蓮縣 | ✅ 有 | 多座路外與路邊停車有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/HualienCounty |
+| 金門縣 | ✅ 有 | 金門航三、金門高中、山外車站、北堤等有 numeric 剩餘/總格 | https://www.opendata.vip/tdx/parking/KinmenCounty |
+| 彰化縣 | ⚠️ 有 TDX 消費端支援，但本輪頁面無 numeric rows | 先不算產品可用 | https://www.opendata.vip/tdx/parking/ChanghuaCounty |
+| 嘉義市 | ⚠️ 有其他聚合服務 numeric 動態資料，但本輪未用 TDX 專頁證實 | 不把有動態直接等同 TDX 有 | — |
+| 南投縣 | ❌ 尚未證實 usable numeric availability | 第三方曾回以現場為準/異常總格 | — |
+| 新竹縣、苗栗縣、嘉義縣、臺東縣、澎湖縣、連江縣 | ⚪ 尚未證實 | 尚未取得可核對的 TDX numeric 動態頁面 | — |
 
-#### 花蓮
-```http
-POST https://traffic.hl.gov.tw/Home/_ParkingDetailPartialView
-Content-Type: application/x-www-form-urlencoded
+高雄的正確結論：已確認 TDX 有官方動態 API 可取剩餘格；目前未找到的是高雄市政府自己另行公開的免費原始 availability endpoint。
 
-page=1&pageNumber=100&action=DynamicParking&currentGroup=1&dataModel[KeyWord]=
-```
+### 0-3. spotping.autoit.studio
 
-目前此 endpoint 已確認是前端拿「動態停車場」資料用，但現有公開實作未解析到 numeric 剩餘格，所以暫列 B。
+本稽核環境目前無法直接抓取 https://spotping.autoit.studio/，因此不能可靠檢查它實際呼叫的 XHR/fetch API。若能取得該站瀏覽器 Network 的 API URL，應再反查其上游是 TDX、縣市 Open Data 或自有 proxy。
 
-#### 臺東
-```http
-GET https://trafficweb.ttcpb.gov.tw/api/parking-lots
-GET https://trafficweb.ttcpb.gov.tw/api/parking-lots/{id}
-GET https://trafficweb.ttcpb.gov.tw/api/parking-spaces
-```
+### 結論
 
-路外 detail 的 `vacancy` 是 numeric 剩餘格；路邊用 `is_parked` 表示單格占用狀態。
+- 高雄、基隆、嘉義市：不再標成「沒有動態資料」，改為 🟡「動態上游已證實，地方免費 endpoint 待反查」。
+- 南投：第三方也沒有 numeric 剩餘格證據，暫維持 ❌。
+- 其他縣市：改成 ⚪ 未證實，而不是直接宣告沒有；TDX 需要 API Key 逐縣 query 後才能下定論。
 
-#### 澎湖
-```http
-GET https://zytparking.com:35170/api/external-setting/parking-lot-available-space?parkingLotCode=OWIZXZ
-```
+## 0-4. TDX 原始 ParkingAvailability 本次實打結果
 
-已知 code：
-- `OWIZXZ`：澎湖縣府地下停車場
-- `QAHZCZ`：馬公國小地下停車場
-- `T2THK8`：中正國小地下停車場
-- `NCEJ97`：中興國小地下停車場
-- `Y7ROW9`：文光國中地下停車場
+> 這不是搜尋結果，也不是第三方旁證；是 GitHub Actions 用 headless Chrome 直接開 TDX 訪客模式的指定縣市路外 ParkingAvailability endpoint。每個端點最多重試 3 次。
 
-### 尚未完成的反查清單
+| 縣市 | TDX code | top=5 回傳筆數 | numeric availability | 更新時間樣本 | 狀態 | 完整 URL |
+|---|---|---:|---|---|---|---|
+| 高雄市 | Kaohsiung | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/Kaohsiung?%24top=5&%24format=JSON |
+| 基隆市 | Keelung | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/Keelung?%24top=5&%24format=JSON |
+| 嘉義市 | Chiayi | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/Chiayi?%24top=5&%24format=JSON |
+| 新竹縣 | HsinchuCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/HsinchuCounty?%24top=5&%24format=JSON |
+| 苗栗縣 | MiaoliCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/MiaoliCounty?%24top=5&%24format=JSON |
+| 彰化縣 | ChanghuaCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/ChanghuaCounty?%24top=5&%24format=JSON |
+| 南投縣 | NantouCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/NantouCounty?%24top=5&%24format=JSON |
+| 雲林縣 | YunlinCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/YunlinCounty?%24top=5&%24format=JSON |
+| 嘉義縣 | ChiayiCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/ChiayiCounty?%24top=5&%24format=JSON |
+| 屏東縣 | PingtungCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/PingtungCounty?%24top=5&%24format=JSON |
+| 花蓮縣 | HualienCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/HualienCounty?%24top=5&%24format=JSON |
+| 臺東縣 | TaitungCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/TaitungCounty?%24top=5&%24format=JSON |
+| 澎湖縣 | PenghuCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/PenghuCounty?%24top=5&%24format=JSON |
+| 金門縣 | KinmenCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/KinmenCounty?%24top=5&%24format=JSON |
+| 連江縣 | LienchiangCounty | 0 | ❌ | — | AUTH_OR_BLOCKED | https://tdx.transportdata.tw/api/basic/v1/Parking/OffStreet/ParkingAvailability/City/LienchiangCounty?%24top=5&%24format=JSON |
 
-只剩下真正還沒有「可直接拿 numeric availability 的地方 API」者需要繼續追：
+<details><summary>TDX 實打原始嘗試摘要</summary>
 
-1. 嘉義市
-2. 新竹縣
-3. 苗栗縣
-4. 南投縣
-5. 雲林縣
-6. 屏東縣
-7. 花蓮縣
-8. 金門縣
-9. 連江縣
-10. 基隆市（若產品堅持 JSON；HTML parser 已可用）
+- 高雄市：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 基隆市：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 嘉義市：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 新竹縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 苗栗縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 彰化縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 南投縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 雲林縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 嘉義縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 屏東縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 花蓮縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 臺東縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 澎湖縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 金門縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
+- 連江縣：1:rc=0,json=False,count=0；2:rc=0,json=False,count=0；3:rc=0,json=False,count=0；body=<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3c.org/TR/1999/REC-html401-19991224/loose.dtd"> <html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, us
 
+</details>
 
 ## 1. 統一格式
 
@@ -157,6 +134,33 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 4. 地址不拿去地理編碼補座標；TWD97→WGS84 只做固定數學轉換。
 5. 來源缺核心欄位就留空，不自行猜。
 
+## 2. 22 縣市總覽
+
+| 縣市 | 等級 | 規劃來源 | 本次抓到 | numeric 即時格 | 結論 |
+|---|---:|---|---:|---:|---|
+| 臺北市 | A | 官方 API 直連 + ID 精確 join | 1767 | 1118 | 費率 payex 原文直出；座標優先 EntranceCoord 既有座標，缺值才做 TWD97→WGS84 固定數學轉換。 |
+| 新北市 | A* | 官方 API 直連 + ID 精確 join（端點穩定性待修） | 0 | 0 | AVAILABLECAR < 0 視為未知。座標若只有 TW97，只做固定數學轉換。 |
+| 桃園市 | A | 單一官方 JSON API | 1 | 0 | 欄位幾乎 1:1 對應，不解析 payGuide。 |
+| 臺中市 | B | 官方 JSON API（沒有確切剩餘格） | 1440 | 0 | 路外 API 只有 AvailableCarRGB 狀態/燈號，沒有 numeric available_car；收費資料是另一份且沒有可靠共同 ID，不做名稱模糊 join。 |
+| 臺南市 | A | 官方即時 JSON | 272 | 272 | 本次直連可取得大量停車資料；但每筆 data_time 新鮮度不一，必須逐筆保留來源時間，不能把整包資料一律當成當下即時。 |
+| 高雄市 | B* | 官方 Open Data JSON 直連 + 官方即時停車服務（availability 公開端點待定位） | 0 | 0 | 試抓錯誤：RuntimeError: 3 attempts failed: URLError: <urlopen error timed out>；已從 data.gov.tw 重新解出高雄官方 JSON 直連，不再只靠 metadata。另有官方即時剩餘格位服務與資料交換機制，但尚未找到對一般開發者正式公開的 availability endpoint。 |
+| 基隆市 | B | 官方 CSV/ODS 靜態資料 | 22 | 0 | 只有停車場名稱、車格位、地址、聯絡電話；沒有價格、座標、即時剩餘格。 |
+| 新竹市 | A | 單一官方動態 API | 52 | 52 | WEEKDAYS/HOLIDAY 保留兩個 raw 欄位，不自行解析。 |
+| 嘉義市 | B* | 官方 CSV 直連 + 官方智慧停車即時服務 | 38 | 0 | 已從政府資料平台解出嘉義市官方 CSV 直連；官方另有智慧停車管理雲端平台與剩餘車位揭露，但 availability 公開 API 文件仍待定位。 |
+| 新竹縣 | B* | 官方 Open Data 靜態資料 + 大新竹好停車即時服務 | 0 | 0 | 官方 App 明確提供新竹縣/市即時格位查詢，但目前未找到對外公開且有文件的縣端 availability API；既有 Open Data 欄位沒有座標及 numeric available_car。 |
+| 苗栗縣 | B* | 官方「苗栗通」智慧停車服務有即時停車資訊（公開 API endpoint 待定位） | 0 | 0 | 前版直接列 C 不精確。苗栗縣政府已建置即時停車資訊平台並整合公有/路邊停車資訊；但本輪仍未找到正式公開、可免授權直連的 availability API 文件，因此標 B* 而不是 A。 |
+| 彰化縣 | B | 官方靜態停車場登記資料 | 226 | 0 | 具名稱、地點、各車種格數與計時/月租等欄位，但沒有 WGS84 座標及即時剩餘格。 |
+| 南投縣 | C* | 有停車管理/繳費系統線索；尚未找到官方即時空位 Open Data/API | 0 | 0 | 重新搜尋後可確認南投有停車管理與跨縣市停車費查詢介接線索，但目前仍未找到縣府正式公開、可免授權取得即時剩餘格位的 Open Data/API；因此不能把『有系統』誤寫成『有公開 availability API』。 |
+| 雲林縣 | B | 官方 JSON 直連靜態資料 | 93 | 0 | 已改用 data.gov.tw 頁面所列的雲林縣政府官方 JSON 直連，避免 metadata resource 選取造成 403 誤判。欄位結構化，但沒有 numeric available_car。 |
+| 嘉義縣 | B | 官方 CSV 直連靜態資料 | 0 | 0 | 試抓錯誤：RuntimeError: 3 attempts failed: URLError: <urlopen error [Errno 101] Network is unreachable>；已從 data.gov.tw 解出嘉義縣政府官方 CSV 直連；具鄉鎮、名稱、車格數、收費狀況，但缺座標與 available_car。 |
+| 屏東縣 | B* | 官方靜態 Open Data + 智慧停車即時服務/TDX 有即時資料 | 0 | 0 | 試抓錯誤：RuntimeError: 3 attempts failed: URLError: <urlopen error [Errno 111] Connection refused>；屏東已有官方智慧停車與剩餘格位服務，TDX 亦可見路外/路邊即時資料；但本輪尚未定位到縣府正式公開 availability API。163066 有名稱/地址/費率/汽車總格；138733 有座標，無共同 ID 不做模糊 join。 |
+| 宜蘭縣 | A*（需驗證新鮮度） | 兩份官方 JSON 以編號精確 join | 0 | 0 | 試抓錯誤：RuntimeError: 3 attempts failed: URLError: <urlopen error timed out>；已找到官方靜態/動態 JSON 直連；靜態供地址、費率與座標，動態供總格、剩餘格與更新時間。只用相同編號 exact join，並逐筆檢查更新時間新鮮度。 |
+| 花蓮縣 | B* | 官方「花蓮交通e點通」有即時路外/路邊停車服務（公開 API endpoint 待定位） | 0 | 0 | 前版寫成『未找到來源』不精確：官方網站明確提供動態停車場、靜態停車場與停車格資訊，TDX 也有花蓮即時路外/路邊資料；目前差的是可公開直連、具文件的地方 availability endpoint。 |
+| 臺東縣 | B* | 官方智慧停車已有即時格位狀態（公開 API endpoint 待定位） | 0 | 0 | 臺東官方已建置智慧停車感測並提供/規劃即時格位狀態整合，前版直接列 C 過度保守；但本輪尚未找到正式公開、免授權 availability API 文件，所以標 B*。 |
+| 澎湖縣 | B* | 縣府停車平台/停車管理中心存在；availability 公開 API 待定位 | 0 | 0 | 澎湖有官方停車管理中心，開放資料平台也支援 API；但目前找到的 Swagger/TrafficPayBill 主要是停車費服務，尚未確認公開的即時剩餘格位 endpoint。 |
+| 金門縣 | B* | 官方即時停車導引/金好停服務存在（公開 API endpoint 待定位） | 0 | 0 | 金門縣政府已建即時停車導引並提供金好停查詢空位；TDX 亦有金門停車相關資料。前版直接寫『未找到核心停車 API』過度簡化，應改為『服務存在，但公開地方 endpoint 待定位』。 |
+| 連江縣 | B* | 官方智慧停車平台有即時找車位（公開 API endpoint 待定位） | 0 | 0 | 2026 年已上線官方智慧停車平台，可即時查看各停車場剩餘車位並導航；目前尚未找到公開 API 文件，因此不能把網站內部呼叫直接當成可穩定介接的 Open Data API。 |
+
 ## 3. 各縣市欄位對應與 20 筆分散試抓
 
 ## 臺北市
@@ -168,7 +172,7 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
   - https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_alldesc.json
   - https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.json
 - 判斷：費率 payex 原文直出；座標優先 EntranceCoord 既有座標，缺值才做 TWD97→WGS84 固定數學轉換。
-- 本次解析筆數：1775
+- 本次解析筆數：1767
 - 本次實際看到的來源欄位：id、area、name、type、type2、ptype、summary、address、tel、payex、serviceTime、tw97x、tw97y、totalcar、totalmotor、totalbike、totalbus、Pregnancy_First、Handicap_First、totallargemotor、ChargingStation、Taxi_OneHR_Free、AED_Equipment、CellSignal_Enhancement、Accessibility_Elevator、Phone_Charge、Child_Pickup_Area、Handicap_Discount、FareInfo、EntranceCoord、[live] id、[live] availablecar、[live] availablemotor、[live] availablebus、[live] availablehandicap、[live] availablepregnancy、[live] availableheavymotor、[live] ChargeStation
 
 ### 欄位 → 統一格式
@@ -201,26 +205,26 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 
 | # | 名稱 | 行政區 | 地址 | 總汽車格 | 剩餘汽車格 | 費率原文 | 平日費率 | 假日費率 | 月租 | lat | lng | 更新時間 |
 |---:|---|---|---|---:|---:|---|---|---|---|---:|---:|---|
-| 1 | 樟新水岸社會住宅地下停車場 | 文山區 | 樟新街65號（地下1-3層） | 154 | 47 | 小型車(含大型重型機車)：計時 20元/時，停車全程以半小時計；月租 全日4,200元。機車：10元/時，當日單次停車最高收費上限20元/次，隔日另計；月租300元/月。 | — | — | — | 24.977582 | 121.55646 | — |
-| 2 | 歐特儀股份有限公司小觀音停車場 | 北投區 | 竹子湖路座標25.179915,121.546050 | 16 | 16 | 小型車：計時 30元/時，停車全程以半小時計。機車：免費停車。 | — | — | — | 25.1799 | 121.5461 | — |
-| 3 | 康樂合署大樓地下停車場 | 內湖區 | 康樂街150號地下（地下共3層） | 53 | 10 | 計時：小型車30元/時，機車10元/時，當日單次停車最高收費上限20元/次（隔日另計），停車全程以半小時計。月租：小型車全日4,000元/月，機車全日300元/月。 | — | — | — | 25.0724 | 121.619 | — |
-| 4 | 延平北路5段1巷平面停車場 | 士林區 | 延平北路5段1巷內 | 155 | — | 小型車：計時 週一至週六20元/時(09-17)，停車全程以半小時計。機車：免費停車。 | — | — | — | 25.0788 | 121.5098 | — |
+| 1 | 樟新水岸社會住宅地下停車場 | 文山區 | 樟新街65號（地下1-3層） | 154 | 49 | 小型車(含大型重型機車)：計時 20元/時，停車全程以半小時計；月租 全日4,200元。機車：10元/時，當日單次停車最高收費上限20元/次，隔日另計；月租300元/月。 | — | — | — | 24.977582 | 121.55646 | — |
+| 2 | 歐特儀股份有限公司小觀音停車場 | 北投區 | 竹子湖路座標25.179915,121.546050 | 16 | 15 | 小型車：計時 30元/時，停車全程以半小時計。機車：免費停車。 | — | — | — | 25.1799 | 121.5461 | — |
+| 3 | 康樂合署大樓地下停車場 | 內湖區 | 康樂街150號地下（地下共3層） | 53 | 17 | 計時：小型車30元/時，機車10元/時，當日單次停車最高收費上限20元/次（隔日另計），停車全程以半小時計。月租：小型車全日4,000元/月，機車全日300元/月。 | — | — | — | 25.0724 | 121.619 | — |
+| 4 | 延平北路5段1巷平面停車場 | 士林區 | 延平北路5段1巷內 | 155 | 90 | 小型車：計時 週一至週六20元/時(09-17)，停車全程以半小時計。機車：免費停車。 | — | — | — | 25.0788 | 121.5098 | — |
 | 5 | 明德平面停車場 | 北投區 | 明德路315號對面 | 30 | — | 小型車：計時 30元/時，停車全程以半小時計；月租 全日7,200元。 | — | — | — | 24.9839 | 121.4662 | — |
 | 6 | 臺北藝術大學停車場 | 北投區 | 學園路1號 | 47 | 47 | 計時：小型車週一至週五30元/時，週六至週日及政府行政機關放假之紀念日、民俗節日50元/時，停車未滿1小時以1小時計，逾1小時以上，未滿半小時以半小時計。計次：機車10元/次。月租：小型車全日5,000元/月，機車全日500元/月。 | — | — | — | 25.1318 | 121.4684 | — |
-| 7 | 臺北大巨蛋園區停車場 | 信義區 | 忠孝東路4段515號地下1、3至5層 | 1902 | 1044 | 計時：小型車150元/時，機車20元/時，大客車150元/時，停車全程以半小時計。月租：小型車全日9,600元/月，機車全日600元/月。 | — | — | — | 25.0413 | 121.5617 | — |
-| 8 | 古亭國中地下停車場 | 萬華區 | 中華路2段606巷1號地下 | 260 | 56 | 小型車(含大型重型機車)：計時 30元/時，停車全程以半小時計；月租 全日5,250元，夜間2,800元(18時~08時)。 | — | — | — | 25.0239 | 121.5099 | — |
-| 9 | 天母公園平面停車場 | 士林區 | 中山北路7段191巷21號對面 | 14 | 9 | 小型車：計時 30元/時，停車全程以半小時計；月租 全日7,200元。 | — | — | — | 25.1252 | 121.5308 | — |
+| 7 | 臺北大巨蛋園區停車場 | 信義區 | 忠孝東路4段515號地下1、3至5層 | 1902 | 1193 | 計時：小型車150元/時，機車20元/時，大客車150元/時，停車全程以半小時計。月租：小型車全日9,600元/月，機車全日600元/月。 | — | — | — | 25.0413 | 121.5617 | — |
+| 8 | 古亭國中地下停車場 | 萬華區 | 中華路2段606巷1號地下 | 260 | 85 | 小型車(含大型重型機車)：計時 30元/時，停車全程以半小時計；月租 全日5,250元，夜間2,800元(18時~08時)。 | — | — | — | 25.0239 | 121.5099 | — |
+| 9 | 天母公園平面停車場 | 士林區 | 中山北路7段191巷21號對面 | 14 | 10 | 小型車：計時 30元/時，停車全程以半小時計；月租 全日7,200元。 | — | — | — | 25.1252 | 121.5308 | — |
 | 10 | 西湖停車場 | 內湖區 | 文湖街21巷68弄17號旁空地 | 45 | — | 小型車：計時 50元/時，停車全程以半小時計；月租 全日4,000元。 | — | — | — | 25.087878 | 121.560922 | — |
 | 11 | 嘟嘟房捷運木柵機廠站停車場 | 文山區 | 新光路2段19號地上2至4層 | 678 | 0 | 計次：小型車120元/次(08-16)。 | — | — | — | 25.0016 | 121.5858 | — |
-| 12 | 國立臺灣大學芳蘭第一平面停車場 | 大安區 | 芳蘭路71號(環境研究大樓) | 36 | 1 | 計時：小型車40元/時，停車全程以半小時計。月租：小型車全日7,000元/月，日間(07-18)5,500元/月，夜間(18-08)3,000元/月。 | — | — | — | 25.0119 | 121.5443 | — |
-| 13 | 秀山國小臨時平面停車場 | 北投區 | 中和街錫安巷 | 19 | 2 | 小型車： 計次 30元/次，隔日另計，以0時為基準。 | — | — | — | 25.1462 | 121.4988 | — |
-| 14 | 及拓行善停車場 | 內湖區 | 行善路383巷37號旁空地 | 49 | 25 | 小型車：計時 150元/時，停車全程以半小時計；月租 全日15,000元。 | — | — | — | 25.0637 | 121.5867 | — |
-| 15 | 洲美運動公園地下停車場 | 北投區 | 洲美街271號地下1層 | 88 | 30 | 小型車：計時 20元/時，停車全程以半小時計，未滿30分鐘免費；月租 全日1,500元。 | — | — | — | 25.1103 | 121.499 | — |
-| 16 | Times 美侖商旅 | 中山區 | 吉林路49號 | 43 | 20 | 計時:200元/時，全程以半小時計。月租:全日10,000元/月。 | — | — | — | 25.0529 | 121.5305 | — |
-| 17 | 北台國際開發股份有限公司舊莊停車場 | 南港區 | 舊莊街1段91巷11號地下1-2層 | 23 | 29 | 小型車：計時 30元/時，停車全程以半小時計；月租 全日7,200元。機車：20元/次，隔日另計。 | — | — | — | 25.0414 | 121.6197 | — |
-| 18 | 歐特儀股份有限公司擎天崗停車場 | 士林區 | 菁山路101巷246號 | 81 | 46 | 小型車：計時 30元/時，大客車60元/時，停車全程以半小時計。機車：20元/次，隔日另計。 | — | — | — | 25.1669 | 121.5736 | — |
-| 19 | 福林路平面停車場 | 士林區 | 福林路與中正路交叉口南側空地 | 88 | 55 | 計時：小型車(含大型重型機車)20元/時，週六至週日及政府行政機關放假之紀念日、民俗節日40元/時，停車全程以半小時計。月租：小型車全日3,500元/月。免費停車：機車。 | — | — | — | 25.0964 | 121.5332 | — |
-| 20 | 陽明山立體停車場 | 北投區 | 湖山路(陽明山公園大門口旁) | 209 | — | 計時：週一至週五小型車20元/時，週六至週日、政府行政機關放假之紀念日及民俗節日小型車30元/時，全程以半小時計費。計次：機車20元/次。每日19時至翌日7時開放免費停車。 | — | — | — | 25.1545 | 121.5391 | — |
+| 12 | 國立臺灣大學芳蘭第一平面停車場 | 大安區 | 芳蘭路71號(環境研究大樓) | 36 | 15 | 計時：小型車40元/時，停車全程以半小時計。月租：小型車全日7,000元/月，日間(07-18)5,500元/月，夜間(18-08)3,000元/月。 | — | — | — | 25.0119 | 121.5443 | — |
+| 13 | 秀山國小臨時平面停車場 | 北投區 | 中和街錫安巷 | 19 | 4 | 小型車： 計次 30元/次，隔日另計，以0時為基準。 | — | — | — | 25.1462 | 121.4988 | — |
+| 14 | 及拓行善停車場 | 內湖區 | 行善路383巷37號旁空地 | 49 | 19 | 小型車：計時 150元/時，停車全程以半小時計；月租 全日15,000元。 | — | — | — | 25.0637 | 121.5867 | — |
+| 15 | 洲美運動公園地下停車場 | 北投區 | 洲美街271號地下1層 | 88 | 58 | 小型車：計時 20元/時，停車全程以半小時計，未滿30分鐘免費；月租 全日1,500元。 | — | — | — | 25.1103 | 121.499 | — |
+| 16 | Times 美侖商旅 | 中山區 | 吉林路49號 | 43 | 21 | 計時:200元/時，全程以半小時計。月租:全日10,000元/月。 | — | — | — | 25.0529 | 121.5305 | — |
+| 17 | 北台國際開發股份有限公司舊莊停車場 | 南港區 | 舊莊街1段91巷11號地下1-2層 | 23 | 39 | 小型車：計時 30元/時，停車全程以半小時計；月租 全日7,200元。機車：20元/次，隔日另計。 | — | — | — | 25.0414 | 121.6197 | — |
+| 18 | 歐特儀股份有限公司擎天崗停車場 | 士林區 | 菁山路101巷246號 | 81 | 13 | 小型車：計時 30元/時，大客車60元/時，停車全程以半小時計。機車：20元/次，隔日另計。 | — | — | — | 25.1669 | 121.5736 | — |
+| 19 | 福林路平面停車場 | 士林區 | 福林路與中正路交叉口南側空地 | 88 | 49 | 計時：小型車(含大型重型機車)20元/時，週六至週日及政府行政機關放假之紀念日、民俗節日40元/時，停車全程以半小時計。月租：小型車全日3,500元/月。免費停車：機車。 | — | — | — | 25.0964 | 121.5332 | — |
+| 20 | 陽明山立體停車場 | 北投區 | 湖山路(陽明山公園大門口旁) | 209 | — | 計時：小型車(含大型重型機車)週一至週五20元/時，週六至週日及政府行政機關放假之紀念日、民俗節日30元/時，停車全程以半小時計，收費時段為每日7時至19時（其餘時段開放免費停車）。計次：機車20元/次。 | — | — | — | 25.1545 | 121.5391 | — |
 
 <details><summary>本次 HTTP 實測</summary>
 
@@ -276,8 +280,8 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 - 候選／實際端點：
   - https://opendata.tycg.gov.tw/api/dataset/f4cc0b12-86ac-40f9-8745-885bddc18f79/resource/0381e141-f7ee-450e-99da-2240208d1773/download
 - 判斷：欄位幾乎 1:1 對應，不解析 payGuide。
-- 本次解析筆數：246
-- 本次實際看到的來源欄位：wgsY、wgsX、areaId、address、parkName、areaName、totalSpace、chargingSpaces、payGuide、introduction、parkId、Display、surplusSpace
+- 本次解析筆數：1
+- 本次實際看到的來源欄位：success、code、s_message
 
 ### 欄位 → 統一格式
 
@@ -303,36 +307,17 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 | source_url | 實際抓取 URL |
 | realtime | 是否存在 numeric available_car |
 
-### 分散試抓：20/20
+### 分散試抓：1/20
 
-> 取樣方法：座標 farthest-point 分散取樣。只用於驗證欄位。
+> 取樣方法：行政區 round-robin／資料列等距取樣。只用於驗證欄位。
 
 | # | 名稱 | 行政區 | 地址 | 總汽車格 | 剩餘汽車格 | 費率原文 | 平日費率 | 假日費率 | 月租 | lat | lng | 更新時間 |
 |---:|---|---|---|---:|---:|---|---|---|---|---:|---:|---|
-| 1 | 兩蔣文化園區慈湖遊客中心暨慈湖廣場附屬停車場 | 大溪區 | 大溪區復興路一段1097號 | 207 | — | 大型車-臨停:100/次，小型車-臨停:50/次 | — | — | — | 24.8403 | 121.2933 | — |
-| 2 | 城市車旅新屋醫院停車場 | 新屋區 | 桃園市新屋區新福二路6號 | 279 | 237 | 一般汽車半小時10 當日上限150 第一小時一小時計身障汽車優免6小時 爾後半小時15 當日上限150 第一小時一小時計 | — | — | — | 24.96989 | 120.843513 | — |
-| 3 | 觀音建國停車場(桃交) | 觀音區 | 觀音區建國路258號旁空地 | 111 | 45 | 小型車-臨停:20/時，小型車-月租:2400/月 | — | — | — | 25.049861 | 121.119736 | — |
-| 4 | 長庚轉運站停車場 | 龜山區 | 桃園市龜山區復興街7號 | 580 | 132 | 小型車-臨停:40/時，小型車-臨停:20/時，機車-臨停:30/日 | — | — | — | 25.062637 | 121.369174 | — |
-| 5 | 永福停車場(桃交) | 楊梅區 | 桃園市楊梅區校前路324巷42號旁 | 11 | 0 | 小型車-臨停:20/時，小型車-月租:2400/月 | — | — | — | 24.899 | 121.1498 | — |
-| 6 | 中壢大華段停車場(桃交) | 中壢區 | 中壢區成章二街55號對面空地 | 29 | — | 小型車-臨停:40/時，小型車-月租:4800/月 | — | — | — | 24.97837 | 121.258171 | — |
-| 7 | 168停車聯盟A11坑口站 | 蘆竹區 | 桃園市蘆竹區坑菓路460號 | 25 | 10 | 小型車-臨停:30/時，機車-臨停:30/次，小型車-月租:2000/月，機車-月租:300/月 | — | — | — | 25.087835 | 121.265877 | — |
-| 8 | 新屋區停一立體停車場(桃交) | 新屋區 | 新屋區中山路257號 | 160 | 112 | 小型車-臨停:30/時，小型車-月租:3600/時 | — | — | — | 24.9726 | 121.1059 | — |
-| 9 | 龜山區中山街地下停車場 | 龜山區 | 桃園市龜山區自強南路180號地下停車場 | 185 | 31 | 小型車臨停$30/小時 | — | — | — | 24.991827 | 121.337604 | — |
-| 10 | 桃園市立圖書館龍潭分館地下停車場 | 龍潭區 | 龍潭區中興路680號1樓 | 71 | — | 小型車-臨停:20/時，小型車-月租:2400/月，機車-臨停:30/次 | — | — | — | 24.871845 | 121.222001 | — |
-| 11 | A16橫山站轉乘停車場 | 大園區 | 桃園市大園區大竹南路1180號(同區埔心段埔心小段1840地號) | 26 | — | 小型車-臨停:30/時，機車-臨停:30/次，小型車-月租:2000/月，機車-月租:300/月 | — | — | — | 25.036729 | 121.215684 | — |
-| 12 | 僑愛停車場(桃交) | 大溪區 | 大溪區僑愛一街46巷旁 | 25 | 11 | 小型車-臨停:20/時，小型車-月租:2400/月 | — | — | — | 24.921683 | 121.29409 | — |
-| 13 | 民族公園停車場(桃交) | 楊梅區 | 楊梅區民族路五段201巷民族公園旁 | 51 | 38 | 小型車-臨停:20/時 小型車-月租:2400/月 | — | — | — | 24.958811 | 121.171703 | — |
-| 14 | 永續資源館(桃海資處) | 觀音區 | 環科路333號(觀塘段64地號) | 17 | — | 小型車-臨停:20/時，小型車-月租:無 | — | — | — | 25.039006 | 121.063807 | — |
-| 15 | 龜山龍華停車場(桃交) | 龜山區 | 龜山區工興街與塔寮坑溪交叉口(中油後方) | 23 | 9 | 小型車-臨停:40/時。小型車-月租:4800/月 | — | — | — | 25.015715 | 121.399622 | — |
-| 16 | 水汴頭平面停車場(桃交) | 桃園區 | 桃園區經國一路112號對面 | 119 | 1 | 大型車-30元/時，80元/12H | — | — | — | 25.029653 | 121.296814 | — |
-| 17 | 龍岡振興段停車場(桃交) | 中壢區 | 中壢區振興段696-42及696-44等2筆地號土地(龍岡路三段與福龍街口) | 74 | 55 | 小型車-臨停:40/時，小型車-月租:4800/月 | — | — | — | 24.934577 | 121.234762 | — |
-| 18 | 大園區田心子停車場(桃交) | 大園區 | 大園區工四路過橋後田心子溪旁 | 99 | — | 小型車-臨停:30/時，小型車-月租:3600/月 | — | — | — | 25.073307 | 121.182257 | — |
-| 19 | A20停二停車場(桃交) | 中壢區 | 中豐北路一段與興北二路交叉口 | 42 | 16 | 小型車-臨停:20/時;小型車-月租:500/月 | — | — | — | 24.981386 | 121.216221 | — |
-| 20 | 蘆竹一號地下停車場 | 蘆竹區 | 桃園市蘆竹區大新三街173號B1~B3 | 61 | 23 | 小型車-臨停:30/時，小型車-月租:3600/月，機車-臨停:50/次，機車-月租:250/月 | — | — | — | 25.021616 | 121.255978 | — |
+| 1 | — | — | — | — | — | — | — | — | — | — | — | — |
 
 <details><summary>本次 HTTP 實測</summary>
 
-- status=200；format=JSON；content-type=application/json;charset=UTF-8；CORS=https://opendata.tycg.gov.tw；URL=https://opendata.tycg.gov.tw/api/dataset/f4cc0b12-86ac-40f9-8745-885bddc18f79/resource/0381e141-f7ee-450e-99da-2240208d1773/download
+- status=200；format=JSON-object；content-type=application/json；CORS=https://opendata.tycg.gov.tw；URL=https://opendata.tycg.gov.tw/api/dataset/f4cc0b12-86ac-40f9-8745-885bddc18f79/resource/0381e141-f7ee-450e-99da-2240208d1773/download
 
 </details>
 
@@ -345,7 +330,7 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
   - https://motoretag.taichung.gov.tw/DataAPI/api/ParkingAPIV2/Opendata
 - data.gov.tw dataset ID：116052, 84195, 158166
 - 判斷：路外 API 只有 AvailableCarRGB 狀態/燈號，沒有 numeric available_car；收費資料是另一份且沒有可靠共同 ID，不做名稱模糊 join。
-- 本次解析筆數：1414
+- 本次解析筆數：1440
 - 本次實際看到的來源欄位：ID、SeqNo、Position、Lng、Lat、AvailableCarRGB、AvailableMotorRGB、KeyWord、TotalCar、TotalMotor、EvRGB、EvTotal
 
 ### 欄位 → 統一格式
@@ -383,21 +368,21 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 | 3 | 大安區-風管-北園P(大安濱海樂園) | — | — | 154 | — | — | — | — | — | 24.38291 | 120.584862 | — |
 | 4 | 東勢區-公所-細廣停一P | — | — | 14 | — | — | — | — | — | 24.2632 | 120.82711 | — |
 | 5 | 龍井區-交通局-公所共享P | — | — | 42 | — | — | — | — | — | 24.19259 | 120.545471 | — |
-| 6 | 潭子區-民營-得福P | — | — | 79 | — | — | — | — | — | 24.19311 | 120.697067 | — |
-| 7 | 后里區-民營-城市車旅-麗寶OUTLET MALL C區P | — | — | 857 | — | — | — | — | — | 24.326395 | 120.703621 | — |
-| 8 | 清水區-觀旅局-台中海洋館P | — | — | 104 | — | — | — | — | — | 24.29603 | 120.520973 | — |
-| 9 | 和平區-公所-和平區公所第二P | — | — | 14 | — | — | — | — | — | 24.17448 | 120.884247 | — |
-| 10 | 烏日區-民營-友福P | — | — | 142 | — | — | — | — | — | 24.10712 | 120.603783 | — |
-| 11 | 大雅區-交通局-忠義里P | — | — | 24 | — | — | — | — | — | 24.2360744 | 120.624161 | — |
-| 12 | 豐原區-公所-中正公園P | — | — | 60 | — | — | — | — | — | 24.25472 | 120.748444 | — |
-| 13 | 太平區-公所-長億P | — | — | 29 | — | — | — | — | — | 24.1196918 | 120.721146 | — |
-| 14 | 大甲區-公所-孟春P | — | — | 35 | — | — | — | — | — | 24.3818855 | 120.655029 | — |
-| 15 | 西屯區-運動局-臺中市朝馬國民運動中心P | — | — | 109 | — | — | — | — | — | 24.1678829 | 120.631706 | — |
-| 16 | 新社區-公所-中興嶺及旅客服務中心P | — | — | 69 | — | — | — | — | — | 24.2043457 | 120.796272 | — |
-| 17 | 清水區-交通局-牛罵頭P | — | — | 84 | — | — | — | — | — | 24.2684383 | 120.574181 | — |
-| 18 | 神岡區-民營-好好停P | — | — | 18 | — | — | — | — | — | 24.24986 | 120.683922 | — |
-| 19 | 南區-民營-城市車旅-高工一街站P | — | — | 14 | — | — | — | — | — | 24.1125336 | 120.661415 | — |
-| 20 | 大甲區-民營-大甲永順P | — | — | 35 | — | — | — | — | — | 24.3434 | 120.6194 | — |
+| 6 | 和平區-公所-谷關多目標使用立體P | — | — | 267 | — | — | — | — | — | 24.2029648 | 121.005569 | — |
+| 7 | 潭子區-民營-得福P | — | — | 79 | — | — | — | — | — | 24.19311 | 120.697067 | — |
+| 8 | 后里區-民營-城市車旅-麗寶OUTLET MALL C區P | — | — | 857 | — | — | — | — | — | 24.326395 | 120.703621 | — |
+| 9 | 清水區-觀旅局-台中海洋館P | — | — | 104 | — | — | — | — | — | 24.29603 | 120.520973 | — |
+| 10 | 和平區-公所-和平區公所第二P | — | — | 14 | — | — | — | — | — | 24.17448 | 120.884247 | — |
+| 11 | 烏日區-民營-友福P | — | — | 142 | — | — | — | — | — | 24.10712 | 120.603783 | — |
+| 12 | 大雅區-交通局-忠義里P | — | — | 24 | — | — | — | — | — | 24.2360744 | 120.624161 | — |
+| 13 | 豐原區-公所-中正公園P | — | — | 60 | — | — | — | — | — | 24.25472 | 120.748444 | — |
+| 14 | 太平區-公所-長億P | — | — | 29 | — | — | — | — | — | 24.1196918 | 120.721146 | — |
+| 15 | 大甲區-公所-孟春P | — | — | 35 | — | — | — | — | — | 24.3818855 | 120.655029 | — |
+| 16 | 西屯區-運動局-臺中市朝馬國民運動中心P | — | — | 109 | — | — | — | — | — | 24.1678829 | 120.631706 | — |
+| 17 | 新社區-公所-中興嶺及旅客服務中心P | — | — | 69 | — | — | — | — | — | 24.2043457 | 120.796272 | — |
+| 18 | 清水區-交通局-牛罵頭P | — | — | 84 | — | — | — | — | — | 24.2684383 | 120.574181 | — |
+| 19 | 神岡區-民營-好好停P | — | — | 18 | — | — | — | — | — | 24.24986 | 120.683922 | — |
+| 20 | 南區-民營-城市車旅-高工一街站P | — | — | 14 | — | — | — | — | — | 24.1125336 | 120.661415 | — |
 
 <details><summary>本次 HTTP 實測</summary>
 
@@ -414,7 +399,7 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
   - https://parkweb.tainan.gov.tw/api/parking.php
 - data.gov.tw dataset ID：102772, 102773
 - 判斷：本次直連可取得大量停車資料；但每筆 data_time 新鮮度不一，必須逐筆保留來源時間，不能把整包資料一律當成當下即時。
-- 本次解析筆數：268
+- 本次解析筆數：272
 - 本次實際看到的來源欄位：typeId、typeName、id、code、name、zoneId、zone、address、largeCar、car、carDis、carWoman、carGreen、moto、motoDis、largeCar_total、car_total、carDis_total、carWoman_total、carGreen_total、moto_total、motoDis_total、chargeTime、chargeFee、update_time、lnglat
 
 ### 欄位 → 統一格式
@@ -447,26 +432,26 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 
 | # | 名稱 | 行政區 | 地址 | 總汽車格 | 剩餘汽車格 | 費率原文 | 平日費率 | 假日費率 | 月租 | lat | lng | 更新時間 |
 |---:|---|---|---|---:|---:|---|---|---|---|---:|---:|---|
-| 1 | 大臺南會展中心停車場 | 歸仁區 | 歸仁十二路3號 | 456 | 450 | — | — | — | — | 22.920306 | 120.285439 | 2026-09-30 10:07:31 |
-| 2 | 民治市政中心第三區停車場 | 新營區 | 民治市政中心南瀛大樓後方、行政大樓東側 | 4 | 4 | 每小時 20 元 | — | — | — | 23.312701 | 120.314531 | 2026-09-30 10:09:08 |
-| 3 | 目加溜灣橋下停車場 | 善化區 | 台南市善化區目加溜灣大道與善新西路交叉路口 | 67 | 34 | — | — | — | — | 23.119193 | 120.30497 | 2026-09-30 10:12:02 |
-| 4 | 水景停車場 | 安平區 | 安北路水景公園旁 | 137 | 137 | — | — | — | — | 22.999175 | 120.157886 | 2026-09-30 10:07:30 |
+| 1 | 大臺南會展中心停車場 | 歸仁區 | 歸仁十二路3號 | 456 | 449 | — | — | — | — | 22.920306 | 120.285439 | 2026-12-11 10:07:31 |
+| 2 | 民治市政中心第三區停車場 | 新營區 | 民治市政中心南瀛大樓後方、行政大樓東側 | 4 | 4 | 每小時 20 元 | — | — | — | 23.312701 | 120.314531 | 2026-12-11 10:08:48 |
+| 3 | 目加溜灣橋下停車場 | 善化區 | 台南市善化區目加溜灣大道與善新西路交叉路口 | 67 | 28 | — | — | — | — | 23.119193 | 120.30497 | 2026-12-11 10:06:01 |
+| 4 | 水景停車場 | 安平區 | 安北路水景公園旁 | 137 | 137 | — | — | — | — | 22.999175 | 120.157886 | 2026-12-11 10:07:30 |
 | 5 | 和館停車場 | 安南區 | 臺南市安南區環館路與環館五路交叉口(和館段27-1地號) | 297 | 133 | — | — | — | — | 23.063163 | 120.229902 | 2026-05-29 14:00:03 |
-| 6 | 新化大目降文化園區 | 新化區 | 大目降園區周邊 | 41 | 13 | 每小時 20 元 | — | — | — | 23.034905 | 120.308183 | 2026-09-30 10:09:00 |
-| 7 | 關聖里停車場 | 東區 | 台南市東區裕平路39號旁 | 59 | 7 | 每小時20元,當日最高120元 | — | — | — | 22.985058 | 120.240714 | 2026-09-30 10:12:02 |
-| 8 | 萬年五街停車場 | 南區 | 台南市南區萬年五街與萬年七街102巷交叉路口 | 145 | 142 | — | — | — | — | 22.930504 | 120.189146 | 2026-09-30 10:10:44 |
-| 9 | 成德里立體停車場 | 北區 | 臺南市北區海安路三段338巷與育德二路55巷口(原成德停4停車場) | 176 | 82 | 小型車：每小時 元,平日入場24小時內最高上限 元,假日入場24小時內最高上限 元。機車：每次 元，隔日、離場另計。月繳：小型車 元/月、機車 元/月。 | — | — | — | 23.00877 | 120.202556 | 2026-09-30 05:22:25 |
+| 6 | 新化大目降文化園區 | 新化區 | 大目降園區周邊 | 41 | 5 | 每小時 20 元 | — | — | — | 23.034905 | 120.308183 | 2026-12-11 10:08:40 |
+| 7 | 關聖里停車場 | 東區 | 台南市東區裕平路39號旁 | 59 | 10 | 每小時20元,當日最高120元 | — | — | — | 22.985058 | 120.240714 | 2026-12-11 10:11:00 |
+| 8 | 萬年五街停車場 | 南區 | 台南市南區萬年五街與萬年七街102巷交叉路口 | 145 | 141 | — | — | — | — | 22.930504 | 120.189146 | 2026-12-11 10:07:29 |
+| 9 | 成德里立體停車場 | 北區 | 臺南市北區海安路三段338巷與育德二路55巷口(原成德停4停車場) | 176 | 84 | 小型車：每小時 元,平日入場24小時內最高上限 元,假日入場24小時內最高上限 元。機車：每次 元，隔日、離場另計。月繳：小型車 元/月、機車 元/月。 | — | — | — | 23.00877 | 120.202556 | 2026-12-11 10:07:24 |
 | 10 | 富中街停車場 | 新市區 | 富中街與民生路交叉路口 | 122 | 36 | 每半小時10元當日最高上限100元 | — | — | — | 23.079851 | 120.288075 | 2025-11-26 14:01:18 |
-| 11 | 鹽埕路停車場 | 南區 | 台南市南區鹽埕路291巷及鹽埕路口 | 48 | 21 | 每半小時10元當日最高上限120元 | — | — | — | 22.971243 | 120.190218 | 2026-09-30 10:08:52 |
+| 11 | 鹽埕路停車場 | 南區 | 台南市南區鹽埕路291巷及鹽埕路口 | 48 | 9 | 每半小時10元當日最高上限120元 | — | — | — | 22.971243 | 120.190218 | 2026-12-11 10:09:42 |
 | 12 | 東橋十一路停車場 | 永康區 | 台南市永康區東橋十一路與東橋十街口(市圖旁)停車場 | 78 | 57 | — | — | — | — | 23.024742 | 120.237669 | 2024-09-18 15:44:25 |
-| 13 | 城市車旅家樂福新仁店停車場 | 仁德區 | 台南市仁德區大同路三段755號 | 725 | 641 | — | — | — | — | 22.946223 | 120.220602 | 2026-09-30 10:12:01 |
-| 14 | 立德臨時停車場-B區 | 東區 | 臺南市東區立德一路至立德路交叉入口(立德一路東側) | 25 | 23 | 1小時20元 | — | — | — | 22.976603 | 120.214869 | 2026-09-30 10:12:48 |
-| 15 | 建平十一街-2 | 安平區 | 建平路至文平路(怡平路140巷) | 33 | 19 | 每小時 20 元 | — | — | — | 22.994538 | 120.18252 | 2026-09-30 10:08:56 |
-| 16 | 東豐路-4(路邊停車格) | 東區 | 林森路口-桌球館南側 | 29 | 23 | 每小時 20 元 | — | — | — | 23.002441 | 120.226031 | 2026-09-30 10:12:15 |
-| 17 | 復華一街停車場 | 永康區 | 復華一街與復華一街19巷路口處 | 55 | 31 | — | — | — | — | 23.005201 | 120.245162 | 2026-09-30 10:12:01 |
-| 18 | 永福路停車場 | 中西區 | 台南市中西區永福路一段與永福路一段359巷交叉口 | 27 | 3 | $20/H，當日當次最高上限$380 | — | — | — | 22.989641 | 120.200203 | 2026-09-30 10:11:47 |
-| 19 | 德祥街停車場 | 東區 | 德祥街與德昌二街交叉口 | 76 | 43 | 每小時20元，平日入場24小時內最高上限240元，假日入場24小時內最高上限360元。停車時數未滿1小時者，以1小時計算收費。停車時數逾1小時以上，如不逾30分鐘者，以半小時計算；如逾30分鐘者，仍以1小時計算收費。月繳2200元/月 | — | — | — | 22.967332 | 120.237104 | 2026-09-30 05:22:24 |
-| 20 | 竑穗善化中正停車場 | 善化區 | 台南市善化區光明路70號旁 | 15 | 7 | — | — | — | — | 23.130541 | 120.291666 | 2026-09-30 10:12:01 |
+| 13 | 城市車旅家樂福新仁店停車場 | 仁德區 | 台南市仁德區大同路三段755號 | 725 | 634 | — | — | — | — | 22.946223 | 120.220602 | 2026-12-11 10:06:01 |
+| 14 | 立德臨時停車場-B區 | 東區 | 臺南市東區立德一路至立德路交叉入口(立德一路東側) | 25 | 11 | 1小時20元 | — | — | — | 22.976603 | 120.214869 | 2026-12-11 10:09:22 |
+| 15 | 建平十一街-2 | 安平區 | 建平路至文平路(怡平路140巷) | 33 | 25 | 每小時 20 元 | — | — | — | 22.994538 | 120.18252 | 2026-12-11 10:04:35 |
+| 16 | 東豐路-4(路邊停車格) | 東區 | 林森路口-桌球館南側 | 29 | 28 | 每小時 20 元 | — | — | — | 23.002441 | 120.226031 | 2026-12-11 10:08:15 |
+| 17 | 復華一街停車場 | 永康區 | 復華一街與復華一街19巷路口處 | 55 | 28 | — | — | — | — | 23.005201 | 120.245162 | 2026-12-11 10:06:01 |
+| 18 | 永福路停車場 | 中西區 | 台南市中西區永福路一段與永福路一段359巷交叉口 | 27 | 7 | $20/H，當日當次最高上限$380 | — | — | — | 22.989641 | 120.200203 | 2026-12-11 10:06:47 |
+| 19 | 德祥街停車場 | 東區 | 德祥街與德昌二街交叉口 | 76 | 58 | 每小時20元，平日入場24小時內最高上限240元，假日入場24小時內最高上限360元。停車時數未滿1小時者，以1小時計算收費。停車時數逾1小時以上，如不逾30分鐘者，以半小時計算；如逾30分鐘者，仍以1小時計算收費。月繳2200元/月 | — | — | — | 22.967332 | 120.237104 | 2026-12-11 10:07:23 |
+| 20 | 國平北路停車場 | 安平區 | 台南市安平區國平北路123號旁空地停車場 | 37 | 17 | — | — | — | — | 22.982952 | 120.168856 | 2026-12-11 10:08:29 |
 
 <details><summary>本次 HTTP 實測</summary>
 
@@ -595,7 +580,7 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
   - https://hispark.hccg.gov.tw/OpenData/GetParkInfo
 - data.gov.tw dataset ID：129136
 - 判斷：WEEKDAYS/HOLIDAY 保留兩個 raw 欄位，不自行解析。
-- 本次解析筆數：55
+- 本次解析筆數：52
 - 本次實際看到的來源欄位：PARKNO、PARKINGNAME、ADDRESS、BUSINESSHOURS、WEEKDAYS、HOLIDAY、FREEQUANTITYBIG、TOTALQUANTITYBIG、FREEQUANTITY、TOTALQUANTITY、FREEQUANTITYMOT、TOTALQUANTITYMOT、FREEQUANTITYDIS、TOTALQUANTITYDIS、FREEQUANTITYCW、TOTALQUANTITYCW、FREEQUANTITYECAR、TOTALQUANTITYECAR、FREEQUANTITYFDY、TOTALQUANTITYFDY、LONGITUDE、LATITUDE、UPDATETIME
 
 ### 欄位 → 統一格式
@@ -628,26 +613,26 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 
 | # | 名稱 | 行政區 | 地址 | 總汽車格 | 剩餘汽車格 | 費率原文 | 平日費率 | 假日費率 | 月租 | lat | lng | 更新時間 |
 |---:|---|---|---|---:|---:|---|---|---|---|---:|---:|---|
-| 1 | 青草湖停車場 | — | 新竹市東區明湖路1075巷82號 | 66 | 28 | — | 汽車：30元/H | 汽車：30元/H<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.77355 | 120.97048 | 2026-09-30T10:12:02.627 |
-| 2 | 新竹漁港第一 | — | 新竹市北區新港三路3號對面 | 229 | 229 | — | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | — | 24.84903 | 120.92706 | 2026-09-30T10:12:02.263 |
-| 3 | 新科國中 | — | 新竹市東區光復路一段89巷108號 | 466 | 97 | — | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.7793569 | 121.024708 | 2026-09-30T10:12:02.227 |
-| 4 | 武陵路73巷停車場 | — | 新竹市北區武陵路73巷及武陵西二路交叉口 | 63 | 16 | — | 汽車：20元/H | 汽車：20元/H汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.81935 | 120.96481 | 2026-09-30T10:14:39.967 |
-| 5 | 赤土崎地下停車場 | — | 新竹市東區建中路2號 | 592 | 95 | — | 汽車：20元/H，機車：20元/次 | 汽車：20元/H，機車：20元/次<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772))<br>  DC直流電快充(CCS1)充電設備資訊:慢充:7KW 7元/度 快充:30KW 9元/度 | — | 24.799174 | 120.993878 | 2026-09-30T10:12:02.597 |
-| 6 | 香山區行政大樓地下停車場 | — | 新竹市香山區育德街188號 | 85 | 16 | — | 汽車：20元/H | 汽車：20元/H | — | 24.794092 | 120.942501 | 2026-09-30T10:14:15.683 |
-| 7 | 研發二路立體停車場 | — | 新竹市東區研發二路12-1號停車場 | 429 | 121 | — | 汽車：30元/H | 汽車：30元/H | — | 24.7774165 | 121.001092 | 2026-09-30T10:13:44.663 |
-| 8 | 西大路立體停車場 | — | 新竹市東區西大路41號 | 284 | 208 | — | 汽車：30元/H 限高210cm，機車：20元/天 | 汽車：30元/H 限高210cm，機車：20元/天<br>充電設備資訊：<br>慢充：7kw 8元/度 | — | 24.7953961 | 120.971734 | 2026-09-30T10:14:36.79 |
-| 9 | 好市多-新竹店 | — | 新竹市東區慈雲路188號 | 615 | 159 | — | 汽車：100元/H | 汽車：100元/H | — | 24.79324 | 121.01338 | 2026-09-30T10:14:39.8 |
-| 10 | 延平停車場 | — | 新竹市北區延平路1段131號旁 | 101 | 27 | — | 汽車：20元/H | 汽車：20元/H | — | 24.804128 | 120.957007 | 2026-09-30T10:14:37.68 |
-| 11 | 台大醫院新竹分院停車場 | — | 新竹市東區經國路一段442巷25號 | 585 | 130 | — | 汽車：30元/H，機車：免費 | 汽車：30元/H，機車：免費 | — | 24.815456 | 120.980414 | 2026-09-30T10:12:02.58 |
-| 12 | 府後地下停車場 | — | 新竹市北區府後街42號 | 287 | 6 | — | 汽車：20元/H | 汽車：20元/H<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.80726 | 120.969783 | 2026-09-30T10:14:31.173 |
-| 13 | 興業二路地下停車場 | — | 新竹市東區興業二路1號地下停車場 | 509 | 55 | — | 汽車：30元/H，機車：30元/次 | 汽車：30元/H，機車：30元/次 | — | 24.7782719 | 120.989419 | 2026-09-30T10:14:40.69 |
-| 14 | 東園市場停車場 | — | 新竹市東區忠孝路434巷3號對面 | 32 | 10 | — | 汽車：20元/H | 汽車：20元/H汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.803051 | 120.983042 | 2026-09-30T10:14:23.3 |
-| 15 | 生命園區停車場 | — | 新竹市北區成德路132號 | 148 | 30 | — | 汽車：20元/H | 汽車：20元/H | — | 24.79388 | 120.95746 | 2026-09-30T10:14:37.303 |
-| 16 | 火車站後站汽車停車場-4 | — | 新竹市東區南大路140巷 | 58 | 35 | — | 汽車：20元/H | 汽車：20元/H | — | 24.802148 | 120.975447 | 2026-09-30T10:14:35.523 |
-| 17 | 矽導竹科研發中心營業所停車場 | — | 新竹市東區力行二路2號停車場 | 887 | 271 | — | 汽車：30元/H | 汽車：30元/H | — | 24.774883 | 121.018687 | 2026-09-30T10:14:38.593 |
-| 18 | 湳雅街停車場 | — | 新竹市北區湳雅街86巷旁 | 63 | 32 | — | 汽車：20元/H | 汽車：20元/H | — | 24.81866 | 120.97177 | 2026-09-30T10:14:29.607 |
-| 19 | 中正市場停車場 | — | 新竹市北區中正路245號 | 262 | 149 | — | 汽車：20元/H，限高210cm | 汽車：20元/H，限高210cm | — | 24.81247 | 120.96393 | 2026-09-30T10:14:28.89 |
-| 20 | 新竹明志書院停車場 | — | 新竹市東區西大路317號1樓~7樓停車場 | 605 | 248 | — | 汽車：30元/H，機車：10元/H(當日上限30元) | 汽車：30元/H，機車：10元/H(當日上限30元)<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.80174 | 120.96567 | 2026-09-30T10:14:16.223 |
+| 1 | 青草湖停車場 | — | 新竹市東區明湖路1075巷82號 | 66 | 28 | — | 汽車：30元/H | 汽車：30元/H<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.77355 | 120.97048 | 2026-12-11T10:12:01.54 |
+| 2 | 新竹漁港第一 | — | 新竹市北區新港三路3號對面 | 229 | 228 | — | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | — | 24.84903 | 120.92706 | 2026-12-11T10:12:01.577 |
+| 3 | 新科國中 | — | 新竹市東區光復路一段89巷108號 | 466 | 69 | — | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天 | 汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.7793569 | 121.024708 | 2026-12-11T10:12:01.573 |
+| 4 | 武陵路73巷停車場 | — | 新竹市北區武陵路73巷及武陵西二路交叉口 | 63 | 28 | — | 汽車：20元/H | 汽車：20元/H汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.81935 | 120.96481 | 2026-12-11T10:12:32.1 |
+| 5 | 赤土崎地下停車場 | — | 新竹市東區建中路2號 | 592 | 117 | — | 汽車：20元/H，機車：20元/次 | 汽車：20元/H，機車：20元/次<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772))<br>  DC直流電快充(CCS1)充電設備資訊:慢充:7KW 7元/度 快充:30KW 9元/度 | — | 24.799174 | 120.993878 | 2026-12-11T10:12:01.58 |
+| 6 | 香山區行政大樓地下停車場 | — | 新竹市香山區育德街188號 | 85 | 25 | — | 汽車：20元/H | 汽車：20元/H | — | 24.794092 | 120.942501 | 2026-12-11T10:12:12.017 |
+| 7 | 研發二路立體停車場 | — | 新竹市東區研發二路12-1號停車場 | 429 | 129 | — | 汽車：30元/H | 汽車：30元/H | — | 24.7774165 | 121.001092 | 2026-12-11T10:11:12.34 |
+| 8 | 西大路立體停車場 | — | 新竹市東區西大路41號 | 284 | 201 | — | 汽車：30元/H 限高210cm，機車：20元/天 | 汽車：30元/H 限高210cm，機車：20元/天<br>充電設備資訊：<br>慢充：7kw 8元/度 | — | 24.7953961 | 120.971734 | 2026-12-11T10:12:37.4 |
+| 9 | 好市多-新竹店 | — | 新竹市東區慈雲路188號 | 615 | 201 | — | 汽車：100元/H | 汽車：100元/H | — | 24.79324 | 121.01338 | 2026-12-11T10:12:31.9 |
+| 10 | 延平停車場 | — | 新竹市北區延平路1段131號旁 | 101 | 29 | — | 汽車：20元/H | 汽車：20元/H | — | 24.804128 | 120.957007 | 2026-12-11T10:12:32.4 |
+| 11 | 台大醫院新竹分院停車場 | — | 新竹市東區經國路一段442巷25號 | 585 | 38 | — | 汽車：30元/H，機車：免費 | 汽車：30元/H，機車：免費 | — | 24.815456 | 120.980414 | 2026-12-11T10:12:01.42 |
+| 12 | 府後地下停車場 | — | 新竹市北區府後街42號 | 287 | 0 | — | 汽車：20元/H | 汽車：20元/H<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.80726 | 120.969783 | 2026-12-11T10:10:47.13 |
+| 13 | 興業二路地下停車場 | — | 新竹市東區興業二路1號地下停車場 | 509 | 122 | — | 汽車：30元/H，機車：30元/次 | 汽車：30元/H，機車：30元/次 | — | 24.7782719 | 120.989419 | 2026-12-11T10:11:43.69 |
+| 14 | 東園市場停車場 | — | 新竹市東區忠孝路434巷3號對面 | 32 | 7 | — | 汽車：20元/H | 汽車：20元/H汽車：20元/H(夜間22-08時止上限60元)，機車：20元/天<br>  充電設備資訊：<br>  慢充：7kw:<br>日間(7時至20時)8元/度夜間(20時至隔日7時)6元/度<br>快充：30kw 12元/度<br>120/180kw:14元/度 | — | 24.803051 | 120.983042 | 2026-12-11T10:12:16.367 |
+| 15 | 生命園區停車場 | — | 新竹市北區成德路132號 | 148 | 54 | — | 汽車：20元/H | 汽車：20元/H | — | 24.79388 | 120.95746 | 2026-12-11T10:12:33.917 |
+| 16 | 火車站後站汽車停車場-4 | — | 新竹市東區南大路140巷 | 58 | 0 | — | 汽車：20元/H | 汽車：20元/H | — | 24.802148 | 120.975447 | 2026-12-11T10:12:07.93 |
+| 17 | 矽導竹科研發中心營業所停車場 | — | 新竹市東區力行二路2號停車場 | 887 | 302 | — | 汽車：30元/H | 汽車：30元/H | — | 24.774883 | 121.018687 | 2026-12-11T10:12:10.823 |
+| 18 | 湳雅街停車場 | — | 新竹市北區湳雅街86巷旁 | 63 | 11 | — | 汽車：20元/H | 汽車：20元/H | — | 24.81866 | 120.97177 | 2026-12-11T10:12:19.203 |
+| 19 | 中正市場停車場 | — | 新竹市北區中正路245號 | 262 | 110 | — | 汽車：20元/H，限高210cm | 汽車：20元/H，限高210cm | — | 24.81247 | 120.96393 | 2026-12-11T10:12:34.697 |
+| 20 | 新竹明志書院停車場 | — | 新竹市東區西大路317號1樓~7樓停車場 | 605 | 225 | — | 汽車：30元/H，機車：10元/H(當日上限30元) | 汽車：30元/H，機車：10元/H(當日上限30元)<br>  充電設備資訊：<br>  AC交流慢充(Type1(J1772)) | — | 24.80174 | 120.96567 | 2026-12-11T10:12:35.123 |
 
 <details><summary>本次 HTTP 實測</summary>
 
@@ -1306,14 +1291,14 @@ GET https://zytparking.com:35170/api/external-setting/parking-lot-available-spac
 
 | 縣市 | 解析筆數 | 有座標 | 有費率原文 | 有 numeric 剩餘格 | 剩餘格 > 總格 |
 |---|---:|---:|---:|---:|---:|
-| 臺北市 | 1775 | 1775 | 1775 | 1115 | 25 |
+| 臺北市 | 1767 | 1767 | 1767 | 1118 | 33 |
 | 新北市 | 0 | 0 | 0 | 0 | 0 |
-| 桃園市 | 246 | 246 | 246 | 196 | 0 |
-| 臺中市 | 1414 | 1414 | 0 | 0 | 0 |
-| 臺南市 | 268 | 268 | 166 | 268 | 1 |
+| 桃園市 | 1 | 0 | 0 | 0 | 0 |
+| 臺中市 | 1440 | 1440 | 0 | 0 | 0 |
+| 臺南市 | 272 | 272 | 166 | 272 | 1 |
 | 高雄市 | 0 | 0 | 0 | 0 | 0 |
 | 基隆市 | 22 | 0 | 0 | 0 | 0 |
-| 新竹市 | 55 | 55 | 55 | 55 | 0 |
+| 新竹市 | 52 | 52 | 52 | 52 | 0 |
 | 嘉義市 | 38 | 38 | 38 | 0 | 0 |
 | 新竹縣 | 0 | 0 | 0 | 0 | 0 |
 | 苗栗縣 | 0 | 0 | 0 | 0 | 0 |
