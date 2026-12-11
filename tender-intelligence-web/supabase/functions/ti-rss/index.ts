@@ -5,7 +5,7 @@
 const SUPA=Deno.env.get("SUPABASE_URL")||"";
 const PUB=Deno.env.get("SUPABASE_ANON_KEY")||
  Deno.env.get("SUPABASE_PUBLISHABLE_KEY")||"sb_publishable_L09XC4Tekm6cZaPTTczm3g_Aap-SOSy";
-const BASE="https://hub-google.github.io/OpenData/tender-intelligence-web/";
+const BASE="https://lab-google.github.io/OpenData/tender-intelligence-web/";
 const SOURCES="https://pcc-api.openfun.app/api/tender";
 const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
@@ -58,7 +58,7 @@ Deno.serve(async req=>{
  return new Response(xml,{status:200,headers:{
   "Content-Type":"application/rss+xml; charset=utf-8",
   "Cache-Control":"public,max-age=300,s-maxage=300",
-  "Access-Control-Allow-Origin":"https://hub-google.github.io",
+  "Access-Control-Allow-Origin":"https://lab-google.github.io",
   "X-Content-Type-Options":"nosniff"
  }});
 });

@@ -8,8 +8,8 @@ const PUBLIC=Deno.env.get("SUPABASE_ANON_KEY")||"sb_publishable_L09XC4Tekm6cZaPT
 const CHANNEL=Deno.env.get("TI_LINE_LOGIN_CHANNEL_ID")||"";
 const SECRET=Deno.env.get("TI_LINE_LOGIN_CHANNEL_SECRET")||"";
 const CALLBACK=BASE+"/functions/v1/ti-line-connect";
-const RETURN="https://hub-google.github.io/OpenData/tender-intelligence-web/";
-const CORS={"Access-Control-Allow-Origin":"https://hub-google.github.io",
+const RETURN="https://lab-google.github.io/OpenData/tender-intelligence-web/";
+const CORS={"Access-Control-Allow-Origin":"https://lab-google.github.io",
  "Access-Control-Allow-Headers":"authorization,apikey,content-type",
  "Access-Control-Allow-Methods":"POST,OPTIONS"};
 const H={apikey:SERVICE,Authorization:"Bearer "+SERVICE,"Content-Type":"application/json"};

@@ -7,7 +7,7 @@ const SERVICE=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const MODEL_KEY=Deno.env.get('OPENAI_API_KEY')||'';
 const MODEL='text-embedding-3-small';
 function origin(req){const o=req.headers.get('Origin')||'';
- return ['https://hub-google.github.io','http://localhost:8000','http://127.0.0.1:8000'].includes(o)?o:'https://hub-google.github.io';
+ return ['https://lab-google.github.io','http://localhost:8000','http://127.0.0.1:8000'].includes(o)?o:'https://lab-google.github.io';
 }
 function reply(req,body,status=200){return Response.json(body,{status,headers:{
  'Access-Control-Allow-Origin':origin(req),'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-ti-cron',

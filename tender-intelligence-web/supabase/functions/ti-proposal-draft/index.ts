@@ -5,8 +5,8 @@ const SUPA=Deno.env.get('SUPABASE_URL')||'';
 const SERVICE=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const PUB=Deno.env.get('SUPABASE_ANON_KEY')||Deno.env.get('SUPABASE_PUBLISHABLE_KEY')||'';
 const MODEL='gpt-4.1-mini';
-const cors=origin=>origin==='https://hub-google.github.io'||origin==='http://localhost:8000'||
- origin==='http://127.0.0.1:8000'?origin:'https://hub-google.github.io';
+const cors=origin=>origin==='https://lab-google.github.io'||origin==='http://localhost:8000'||
+ origin==='http://127.0.0.1:8000'?origin:'https://lab-google.github.io';
 function reply(payload,status,origin){
  return Response.json(payload,{status,headers:{'Access-Control-Allow-Origin':origin,
  'Access-Control-Allow-Headers':'authorization,apikey,content-type','Vary':'Origin',

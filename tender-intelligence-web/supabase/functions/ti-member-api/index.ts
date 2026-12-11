@@ -2,7 +2,7 @@
 // No bulk public tender redistribution; no third-party raw feeds.
 const DB=Deno.env.get('SUPABASE_URL')||'';
 const SECRET=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
-const BASE='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const cors={
  'Access-Control-Allow-Origin':'*',
  'Access-Control-Allow-Methods':'GET,POST,OPTIONS',

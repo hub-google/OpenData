@@ -10,16 +10,16 @@ const stage=Deno.env.get("ECPAY_ENVIRONMENT")==="stage";
 const ready=enabled&&!!merchantId&&!!hashKey&&!!hashIv;
 const recurringEnabled=Deno.env.get("TI_BILLING_RECURRING_ENABLED")==="true";
 const root=stage?"https://payment-stage.ecpay.com.tw":"https://payment.ecpay.com.tw";
-const site="https://hub-google.github.io/OpenData/tender-intelligence-web/";
+const site="https://lab-google.github.io/OpenData/tender-intelligence-web/";
 const callback=dbUrl+"/functions/v1/ti-billing";
 const periodicCallback=callback+"?period=1";
 const sb=createClient(dbUrl,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
 
 function cors(req:Request):Record<string,string>{
  const origin=req.headers.get("origin")||"";
- const allowed=origin==="https://hub-google.github.io"||
+ const allowed=origin==="https://lab-google.github.io"||
    /^http:\/\/localhost(?::\d+)?$/.test(origin)||/^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(origin);
- return { "Access-Control-Allow-Origin":allowed?origin:"https://hub-google.github.io",
+ return { "Access-Control-Allow-Origin":allowed?origin:"https://lab-google.github.io",
    "Access-Control-Allow-Headers":"authorization,apikey,content-type",
    "Access-Control-Allow-Methods":"GET,POST,OPTIONS", "Vary":"Origin" };
 }

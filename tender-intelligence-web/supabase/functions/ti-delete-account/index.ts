@@ -6,8 +6,8 @@ const SUPA=Deno.env.get("SUPABASE_URL")||"";
 const SECRET=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
 const PUB=Deno.env.get("SUPABASE_ANON_KEY")||
  Deno.env.get("SUPABASE_PUBLISHABLE_KEY")||"sb_publishable_L09XC4Tekm6cZaPTTczm3g_Aap-SOSy";
-const ORIGINS=new Set(["https://hub-google.github.io","http://localhost:8000","http://127.0.0.1:8000"]);
-const cors=o=>ORIGINS.has(o)?o:"https://hub-google.github.io";
+const ORIGINS=new Set(["https://lab-google.github.io","http://localhost:8000","http://127.0.0.1:8000"]);
+const cors=o=>ORIGINS.has(o)?o:"https://lab-google.github.io";
 const respond=(data,status,origin)=>Response.json(data,{status,headers:{
  "Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type",
  "Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store"}});

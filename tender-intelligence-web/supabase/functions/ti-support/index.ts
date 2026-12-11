@@ -10,8 +10,8 @@ const guest=/^[0-9a-f]{64}$/i;
 const options=["general","data","system","billing","suggestion","other"];
 function cors(req:Request){
  const origin=req.headers.get("Origin")||"";
- const allowed=/^https:\/\/hub-google\.github\.io$/.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
- return {"Access-Control-Allow-Origin":allowed?origin:"https://hub-google.github.io","Access-Control-Allow-Headers":"apikey,authorization,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
+ const allowed=/^https:\/\/lab-google\.github\.io$/.test(origin)||/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+ return {"Access-Control-Allow-Origin":allowed?origin:"https://lab-google.github.io","Access-Control-Allow-Headers":"apikey,authorization,content-type","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Vary":"Origin"};
 }
 function result(req:Request,body:unknown,status=200){return Response.json(body,{status,headers:cors(req)})}
 async function query(path:string,method="GET",body:unknown=null){
@@ -56,7 +56,7 @@ async function isStaff(user:{id:string;email?:string;confirmed?:boolean;is_demo?
 function safeInput(v:unknown,max:number){return String(v||"").trim().slice(0,max)}
 function safeLink(v:unknown){
  const s=safeInput(v,700);
- try{const u=new globalThis.URL(s);return u.protocol==="https:"&&u.hostname==="hub-google.github.io"?u.href.slice(0,700):""}catch{return ""}
+ try{const u=new globalThis.URL(s);return u.protocol==="https:"&&u.hostname==="lab-google.github.io"?u.href.slice(0,700):""}catch{return ""}
 }
 async function owned(thread_id:string,user:{id:string;is_demo?:boolean}|null,hash:string){
  if(!uuid.test(thread_id))throw Error("客服紀錄編號無效");
