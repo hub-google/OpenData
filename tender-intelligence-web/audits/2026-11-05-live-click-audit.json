@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-11T02:11:39.246Z",
+  "url": "https://hub-google.github.io/OpenData/tender-intelligence-web/",
+  "browser": "Playwright Chromium on GitHub Actions; anonymous session",
+  "results": [
+    {
+      "name": "首頁與五大功能區",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for locator('#searchForm') to be visible ",
+      "screenshot": "FAIL-01.png"
+    },
+    {
+      "name": "首頁最新公告分頁與真實資料備援",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"search\"]').first() ",
+      "screenshot": "FAIL-02.png"
+    },
+    {
+      "name": "標案搜尋：資訊系統",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"search\"]').first() ",
+      "screenshot": "FAIL-03.png"
+    },
+    {
+      "name": "跨頁搜尋不漏案也不重複來源頁",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"search\"]').first() ",
+      "screenshot": "FAIL-04.png"
+    },
+    {
+      "name": "首頁全文搜尋的全庫類別與預算篩選",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"search\"]').first() ",
+      "screenshot": "FAIL-05.png"
+    },
+    {
+      "name": "進階搜尋無條件開啟與資料庫真實分頁",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"advanced\"]').first() ",
+      "screenshot": "FAIL-06.png"
+    },
+    {
+      "name": "進階搜尋：資安維護最低一百萬",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"advanced\"]').first() ",
+      "screenshot": "FAIL-07.png"
+    },
+    {
+      "name": "商機雷達：跨日搜尋",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"radar\"]').first() ",
+      "screenshot": "FAIL-08.png"
+    },
+    {
+      "name": "市場情報：廠商查詢",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"vendors\"]').first() ",
+      "screenshot": "FAIL-09.png"
+    },
+    {
+      "name": "市場行情：未分類逐月趨勢",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"analytics\"]').first() ",
+      "screenshot": "FAIL-10.png"
+    },
+    {
+      "name": "訪客公司資料及私人身分狀態",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"company\"]').first() ",
+      "screenshot": "FAIL-11.png"
+    },
+    {
+      "name": "監控與自動報表入口",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"alerts\"]').first() ",
+      "screenshot": "FAIL-12.png"
+    },
+    {
+      "name": "指定真實標案深連結與六分頁",
+      "status": "FAIL",
+      "error": "locator.waitFor: Timeout 30000ms exceeded. Call log: - waiting for locator('#detailContent .ti-case-tabs [role=\"tab\"]').first() to be visible ",
+      "screenshot": "FAIL-13.png"
+    },
+    {
+      "name": "監控與通知四分頁操作",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('[data-view=\"alerts\"]').first() ",
+      "screenshot": "FAIL-14.png"
+    },
+    {
+      "name": "手機側欄與商機雷達",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 15000ms exceeded. Call log: - waiting for locator('#mobileMenu') ",
+      "screenshot": "FAIL-15.png"
+    }
+  ],
+  "page_errors": [],
+  "request_failures": []
+}
