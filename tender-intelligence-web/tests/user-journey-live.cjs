@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const {chromium}=require('playwright');
-const BASE='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const DIR='tender-intelligence-web/audits';
 fs.mkdirSync(DIR,{recursive:true});
 const results=[],errors=[],requests=[];

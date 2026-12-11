@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"data"/"candidates.json"
 USE_PERMIT_URL="https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=0f3f9675-8356-4f1a-9908-1ce8892012fa"
-UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/hub-google/OpenData)"
+UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/lab-google/OpenData)"
 DISTRICTS=["中正","大同","中山","松山","大安","萬華","信義","士林","北投","內湖","南港","文山"]
 
 def clean_tag(tag:str)->str:

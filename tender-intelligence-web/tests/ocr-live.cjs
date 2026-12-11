@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const {PDFDocument}=require('pdf-lib');
-const BASE='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const DIR='tender-intelligence-web/audits/ocr';
 const tests=[],exceptions=[];
 fs.mkdirSync(DIR,{recursive:true});

@@ -52,7 +52,7 @@ FACTORY_CSV_URL = "https://www.ida.gov.tw/opendata/02/SDD6569.csv"
 
 MAX_FRONTEND_ROWS = int(os.environ.get("RADAR_MAX_ROWS", "5000"))
 HISTORY_DAYS = int(os.environ.get("RADAR_HISTORY_DAYS", "60"))
-UA = "OpenData-Company-Radar/1.0 (+https://github.com/hub-google/OpenData)"
+UA = "OpenData-Company-Radar/1.0 (+https://github.com/lab-google/OpenData)"
 
 
 def log(msg: str) -> None:

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 OUT = Path("停車/全台縣市停車API盤點.md")
-UA = "OpenData-Parking-Audit/1.0 (+https://github.com/hub-google/OpenData)"
+UA = "OpenData-Parking-Audit/1.0 (+https://github.com/lab-google/OpenData)"
 DATA_GOV_META = "https://data.gov.tw/api/v2/rest/dataset/{}"
 
 UNIFIED_FIELDS = [
@@ -42,7 +42,7 @@ def req_bytes(url, timeout=20, attempts=3):
         req=urllib.request.Request(url,headers={
             "User-Agent":UA,
             "Accept":"application/json,text/csv,text/plain,*/*",
-            "Origin":"https://hub-google.github.io",
+            "Origin":"https://lab-google.github.io",
             "Referer":"https://data.gov.tw/",
             "Cache-Control":"no-cache",
         })

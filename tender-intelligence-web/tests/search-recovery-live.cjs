@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const BASE='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const OUT='tender-intelligence-web/audits/search-recovery';
 fs.mkdirSync(OUT,{recursive:true});
 const checks=[];

@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"
 SOURCE_PAGE="https://data.taipei/dataset/detail?id=e434a75a-5692-4a41-bb29-edb97d7f624e"
 DOWNLOAD_URL="https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=e96325f8-7c25-4369-9ee2-04a0ad9fb551"
-UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/hub-google/OpenData)"
+UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/lab-google/OpenData)"
 
 EXPECTED=[
 "行政區","段小段","地號","標示部面積","所有權登記次序","所有權持分類別",

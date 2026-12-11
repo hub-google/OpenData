@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           import json, ssl, time, urllib.request, urllib.error, concurrent.futures
           from pathlib import Path
-          ORIGIN="https://hub-google.github.io"
+          ORIGIN="https://lab-google.github.io"
           sources=[
             dict(key="taipei",city="臺北市",method="GET",url="https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.json"),
             dict(key="ntpc",city="新北市",method="GET",url="https://data.ntpc.gov.tw/api/datasets/e09b35a5-a738-48cc-b0f5-570b67ad9c78/json?page=0&size=5"),

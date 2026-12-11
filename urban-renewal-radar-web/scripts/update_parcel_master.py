@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/"data"
-UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/hub-google/OpenData)"
+UA="OpenData-UrbanRenewalRadar/1.0 (+https://github.com/lab-google/OpenData)"
 
 SOURCES={
  "land_value":{

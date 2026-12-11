@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readBasicSearchUrl,writeBasicSearchUrl} from '../search-url.mjs';
 test('full search state is round-trippable and preserves unrelated UTM params',()=>{
  const state={mode:'vendor',query:'臺灣科技',page:4,status:'決標',group:'財物',min:'500000',max:'8000000',location:'台北',method:'公開招標',dateStart:'2026-01-01',dateEnd:'2026-11-10',deadlineStart:'2026-11-11',deadlineEnd:'2026-12-31',sort:'budget',scenario:'all'};
- const url=writeBasicSearchUrl('https://hub-google.github.io/OpenData/tender-intelligence-web/?utm_source=direct',state);
+ const url=writeBasicSearchUrl('https://lab-google.github.io/OpenData/tender-intelligence-web/?utm_source=direct',state);
  assert.ok(url.includes('utm_source=direct'));
  assert.deepEqual(readBasicSearchUrl(url.split('?')[1]),state);
 });

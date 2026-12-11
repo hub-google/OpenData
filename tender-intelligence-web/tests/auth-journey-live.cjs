@@ -1,5 +1,5 @@
 const fs=require('node:fs'),{chromium}=require('playwright');
-const BASE='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const DIR='tender-intelligence-web/audits',records=[],pageErrors=[];
 fs.mkdirSync(DIR,{recursive:true});
 const prefix='【稽核測試-20261105-'+Date.now().toString().slice(-7)+'】';

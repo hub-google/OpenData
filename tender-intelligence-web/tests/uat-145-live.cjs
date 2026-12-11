@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const BASE = 'https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const BASE = 'https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const ROOT = path.join(process.cwd(), 'tender-intelligence-web');
 const MD = path.join(ROOT, '使用者操作情境與UAT驗收劇本-2026-11-11.md');
 const OUT = path.join(ROOT, 'audits', 'uat-20261111');

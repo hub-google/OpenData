@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('/tmp/tender-browser/node_modules/playwright');
-const base='https://hub-google.github.io/OpenData/tender-intelligence-web/';
+const base='https://lab-google.github.io/OpenData/tender-intelligence-web/';
 const out='/tmp/tender-browser-artifacts';
 fs.mkdirSync(out,{recursive:true});
 let browser,page;

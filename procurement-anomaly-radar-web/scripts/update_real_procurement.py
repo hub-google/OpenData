@@ -63,7 +63,7 @@ SOURCES = {
     },
 }
 
-UA = "OpenData-Lab-Procurement-Anomaly-Radar/1.0 (+https://github.com/hub-google/OpenData)"
+UA = "OpenData-Lab-Procurement-Anomaly-Radar/1.0 (+https://github.com/lab-google/OpenData)"
 
 def fetch_bytes(url: str, retries: int = 4, timeout: int = 90) -> bytes:
     last = None
